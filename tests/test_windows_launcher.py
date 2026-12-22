@@ -30,3 +30,8 @@ def test_python_fallback_and_exit_status(tmp_path, exit_code):
     )
     assert (tmp_path / 'started.txt').is_file(), result.stdout + result.stderr
     assert result.returncode == exit_code
+
+
+def test_v2_full_windows_demo():
+    script = Path(__file__).resolve().parents[1] / 'ci' / 'verify_v2.py'
+    subprocess.run([sys.executable, str(script)], check=True, timeout=1100)

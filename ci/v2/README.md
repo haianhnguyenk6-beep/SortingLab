@@ -1,0 +1,80 @@
+# Bản demo ngoại tuyến cho Windows 10/11 x64
+
+Giải nén toàn bộ ZIP vào thư mục có quyền ghi, mở START.bat và giữ cửa sổ này mở. Nếu trình duyệt chưa tự mở, sao chép địa chỉ http://127.0.0.1 kèm cổng in trên màn hình. Dừng bằng Ctrl+C.
+
+Cả ba CSV đã có sẵn. Vào Real-life Data để chạy riêng hoặc Benchmark All để chạy cả ba. Chờ trang kết quả hiện ra trước khi xuất Excel. Không cần Git LFS hay pip để chạy dashboard. PBIX là báo cáo lưu sẵn và cần Power BI Desktop nếu muốn mở riêng.
+
+Bản demo dùng Python 3.12.10 nhúng từ https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip (xem runtime/LICENSE.txt). Đã thêm thư mục dự án vào runtime/python312._pth. START_original.bat và phần dưới đây dành cho bản mã nguồn gốc, bao gồm cài thêm thư viện nếu cần tạo lại đồ thị bằng scripts.
+
+---
+
+# SortingLab
+
+Ứng dụng so sánh 6 thuật toán sắp xếp, chạy thí nghiệm, đọc CSV và xuất kết quả cho Power BI.
+
+## Khởi động
+
+Dùng Python 3.12 để khớp môi trường kiểm thử. Trong thư mục dự án:
+
+- Windows: mở `START.bat`, hoặc chạy `python start.py`.
+- Linux/macOS: chạy `sh START.sh`.
+
+Launcher cài NumPy và Matplotlib nếu thiếu, rồi mở dashboard cục bộ. Giữ cửa sổ launcher mở trong khi sử dụng.
+
+## Lấy đủ dữ liệu Kaggle
+
+Ba CSV trong `data/kaggle/` được quản lý bằng **Git LFS**. Tệp chỉ khoảng 130 byte là con trỏ LFS, chưa chứa dữ liệu gốc. Sau khi cài Git LFS, chạy trong repository:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+| Dataset | Đường dẫn | Cột mặc định |
+| --- | --- | --- |
+| Superstore | `data/kaggle/superstore/SampleSuperstore.csv` | `Sales` |
+| Olist | `data/kaggle/olist/olist_order_items_dataset.csv` | `price` |
+| Credit Card | `data/kaggle/creditcard/creditcard.csv` | `Amount` |
+
+Nếu không lấy được dữ liệu LFS, tải CSV gốc từ trang Kaggle được liên kết trong **Real-life Data**, đặt vào đường dẫn tương ứng, hoặc tải CSV riêng lên giao diện.
+
+## Chạy và xuất kết quả
+
+1. **Experiment Data**: xem số liệu/biểu đồ đã lưu hoặc chạy thử dữ liệu mới.
+2. **Real-life Data**: chọn CSV, cột số và kích thước mẫu, rồi chạy benchmark.
+3. **Benchmark All**: chạy các dataset hợp lệ; báo rõ và bỏ qua dataset thiếu hoặc lỗi.
+4. **Kết quả benchmark**: xem kết quả, tải Excel/CSV. **Công cụ nâng cao** có báo cáo chất lượng dữ liệu.
+
+CSV cần tiêu đề, phân cách bằng dấu phẩy và mã hóa UTF-8. Giá trị trống/không hữu hạn bị bỏ qua. Cột số vẫn được nhận diện sau các dòng trống đầu tiên.
+
+Ở mẫu trên 4.000 phần tử, các trường hợp có nguy cơ chi phí bậc hai được ghi `skipped`. Mỗi thuật toán CSV được chạy trong tiến trình riêng, giới hạn 15 giây cho kiểm tra đầu ra, đo thời gian và bộ nhớ. Quá hạn được ghi `timeout`, sau đó tiếp tục thuật toán khác. Lý do được giữ trong CSV xuất ra.
+
+## Power BI
+
+Xem [hướng dẫn Power BI](powerbi/PowerBI_Dashboard_Instructions.md). Luồng web ghi:
+
+- Lần chạy riêng mới nhất: `results/powerbi/final_benchmark.csv`.
+- Benchmark All: `results/powerbi/all_datasets_benchmark.csv`.
+- Lịch sử: `results/powerbi/history.csv`.
+
+Dashboard Power BI có sẵn ở [powerbi/SortingLab_Dashboard_Final.pbix](powerbi/SortingLab_Dashboard_Final.pbix), kèm [dự án nguồn và ảnh minh họa](powerbi/README_SortingLab_Dashboard.md). Mở tệp bằng Power BI Desktop.
+
+Dashboard này nhúng kết quả của lần đo đã lưu. Khi chạy benchmark mới, CSV mới không tự thay số liệu trong PBIX. Xem [cách cập nhật nguồn dữ liệu](powerbi/PowerBI_Dashboard_Instructions.md#cập-nhật-dashboard-có-sẵn-bằng-kết-quả-mới).
+
+Để tạo lại báo cáo HTML sau khi đã chạy một CSV trong Real-life Data:
+
+```bash
+python -m scripts.build_dashboard
+```
+
+Lệnh mặc định đọc `results/powerbi/final_benchmark.csv`. Với tệp kết quả khác, truyền `--csv đường_dẫn_tệp.csv`. Bản HTML preview ở `powerbi/SortingLab_Interactive_Dashboard.html` cũng có thể mở riêng và nạp CSV kết quả; CSV sai định dạng được báo ngay trong trang.
+
+## Kiểm tra mã nguồn
+
+```bash
+python -m pip install -r requirements.txt
+python -m flake8 sortinglab tests
+python -m pytest --cov --cov-report=term-missing
+```
+
+GitHub Actions chạy bộ kiểm thử trên Linux và kiểm tra riêng launcher trên Windows. Thời gian đo phụ thuộc máy và điều kiện chạy.

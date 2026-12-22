@@ -1,0 +1,17 @@
+SortingLab | Windows 10/11 x64
+
+1. Chọn Extract All. Mở thư mục đã giải nén, nhấn đúp START.bat.
+2. Kiểm tra ba dòng [OK] cho dữ liệu và dòng [OK] Benchmark worker ready.
+   Nếu có [WARNING], kiểm tra lại CSV được nêu hoặc giải nén bản gốc vào thư mục mới.
+3. Giữ cửa sổ lệnh mở. Nếu trình duyệt chưa mở, sao chép toàn bộ địa chỉ
+   http://127.0.0.1 kèm cổng từ dòng SortingLab Dashboard vào Edge hoặc Chrome.
+4. Experiment Data → chạy thử với 1.000 phần tử.
+   Real-life Data → chọn Superstore → Sales → 1.000 → chạy benchmark.
+   Benchmark All → chạy tổng hợp → tải Excel. Chờ hoàn tất trước khi đổi trang.
+   Superstore có 9.994 dòng nên yêu cầu 10.000 chỉ lấy được 9.994.
+   skipped là phép đo bị bỏ qua theo quy tắc giới hạn, không tính là thời gian 0.
+5. Dừng bằng Ctrl+C. Nếu bị lỗi ghi, đóng CSV đang mở trong Excel và kiểm tra
+   quyền ghi thư mục. Có thể giải nén lại trong Downloads vào một thư mục mới.
+
+START_original.bat dành riêng cho mã nguồn, có thể yêu cầu cài thêm thư viện.
+Tệp PBIX là báo cáo lưu sẵn. Để xem kết quả mới, dùng trang kết quả hoặc CSV vừa xuất.
