@@ -41,6 +41,24 @@ CSV cần tiêu đề, phân cách bằng dấu phẩy và mã hóa UTF-8. Giá 
 
 ## Power BI tự động trên Windows
 
+### Benchmark đơn
+
+Cài Power BI Desktop hỗ trợ PBIP, mở START.bat và dùng Edge hoặc Chrome.
+Trong **Experiment Data**, chọn cấu hình và nhấn **Chạy 6 thuật toán**.
+Trong **Real-life Data**, chọn CSV, cột số, số phần tử và nhấn **Chạy benchmark**.
+Cả hai thao tác đều ghi đè kết quả đơn mới nhất vào
+`results/powerbi/single_benchmark.csv`, sau đó yêu cầu Desktop mở hoặc làm mới
+cùng một dự án PBIP. Chờ làm mới xong trước khi chạy tiếp.
+
+Trang **Benchmark đơn** so sánh thời gian trung vị (ms) và bộ nhớ đỉnh (KiB).
+Các thẻ dùng DAX để chọn thuật toán nhanh nhất và ít bộ nhớ nhất trong các phép đo
+thành công có số liệu. Trang thứ hai có bảng chi tiết.
+Chọn **Home → Transform data → SortingBenchmark** để xem các bước Power Query
+đọc CSV UTF-8, chuyển ô số trống thành null và đặt kiểu số theo en-US.
+Khi cần làm mới thủ công, chọn **Home → Refresh** trong dự án vừa tạo.
+
+### Benchmark All
+
 Cài Power BI Desktop có hỗ trợ dự án PBIP. Mở START.bat rồi chọn Benchmark All
 trong Edge hoặc Chrome. Nhấn **Chạy benchmark tổng hợp**.
 Khi ghi xong CSV, SortingLab tạo một bản dự án hai trang trong

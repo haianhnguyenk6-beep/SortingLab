@@ -1,5 +1,6 @@
 """Build a local PBIP from the bundled report and target only its own window."""
 import hashlib
+from dashboard import single_report
 import os
 from pathlib import Path
 import shutil
@@ -24,6 +25,9 @@ def prepare(csv_path, home):
     csv_path = csv_path.resolve(strict=True)
     # Isolate different installations and keep the path short for Desktop.
     key = hashlib.sha256((str(csv_path) + QUERY).encode() + TEMPLATE.read_bytes()).hexdigest()[:12]
+    single = csv_path.name == single_report.SOURCE
+    if single:
+        key = hashlib.sha256(key.encode() + Path(single_report.__file__).read_bytes()).hexdigest()[:12]
     title = 'SortingLab_' + key
     dest = home / title
     project = dest / (title + '.pbip')
@@ -47,13 +51,18 @@ def prepare(csv_path, home):
                     if not sep:
                         raise ValueError('Thiếu nguồn SortingBenchmark')
                     path = str(csv_path).replace('#(', '#(#)(').replace('"', '""')
-                    lines = QUERY.replace('@CSV@', path).splitlines()
+                    query = QUERY
+                    if single:
+                        query = query.removesuffix('Typed') + 'Table.DuplicateColumn(Typed, "algorithm", "Legend")'
+                    lines = query.replace('@CSV@', path).splitlines()
                     data = (before + sep + ''.join('\r\n\t\t\t\t' + line for line in lines) + '\r\n').encode()
                 out.write_bytes(data)
         for required in (project.name, title + '.Report/definition.pbir',
                          title + '.SemanticModel/definition/tables/SortingBenchmark.tmdl'):
             if not (tmp / required).is_file():
                 raise ValueError('Thiếu ' + required)
+        if single:
+            single_report.layout(tmp)
         if not dest.exists():
             tmp.rename(dest)
         else:

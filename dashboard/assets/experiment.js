@@ -111,8 +111,8 @@
     $("#galleryCount").textContent = selected.length + " biểu đồ";
   }
 
-  async function readJSON(url) {
-    const response = await fetch(url, {cache:"no-store"});
+  async function readJSON(url, headers = {}) {
+    const response = await fetch(url, {headers, cache:"no-store"});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Không đọc được dữ liệu.");
     return data;
@@ -161,11 +161,11 @@
     status.dataset.state = "loading"; status.textContent = "Đang sinh dữ liệu và đo lần lượt 6 thuật toán…";
     $("#demoResults").hidden = true; $("#demoEmpty").hidden = true;
     try {
-      const data = await readJSON("/api/demo?"+params);
+      const data = await readJSON("/api/demo?"+params, {"X-SortingLab":"benchmark"});
       table($("#demoTable"),data.rows,true); renderMetrics($("#demoBars"),data.rows);
       $("#sample").textContent = "12 phần tử đầu: " + data.first.join(", ") + "\n12 phần tử cuối: " + data.last.join(", ");
       $("#demoResults").hidden = false; status.dataset.state = "done";
-      status.textContent = "Đã đo " + validRows(data.rows).length + "/6 thuật toán · " + distributions[data.distribution] + " · n = " + plain(data.n) + " · seed " + data.seed + ". Thời gian là kết quả của lần chạy này.";
+      status.textContent = "Đã đo " + validRows(data.rows).length + "/6 thuật toán · " + distributions[data.distribution] + " · n = " + plain(data.n) + " · seed " + data.seed + ". Thời gian là kết quả của lần chạy này. " + (data.powerbi || "");
     } catch (error) {
       status.dataset.state = "error"; status.textContent = "Không thể chạy: " + error.message + " Bạn có thể thử lại.";
       $("#demoEmpty").hidden = false;
