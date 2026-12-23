@@ -49,7 +49,11 @@ Khi ghi xong CSV, SortingLab tạo một bản dự án hai trang trong
 Chuyển thư mục rồi chạy lại sẽ tạo dự án tương ứng. File PBIX gốc vẫn giữ dữ liệu mẫu.
 
 Hãy để tab Home và thanh công cụ Power BI hiển thị. SortingLab tìm cửa sổ đúng mã
-và yêu cầu làm mới qua nút Refresh hoặc Làm mới trong tối đa 110 giây.
+và tìm nút làm mới trong tối đa 110 giây. Khi báo cáo chưa có dữ liệu,
+ứng dụng ưu tiên Refresh now. Với báo cáo đang mở, ứng dụng tìm nút Refresh
+trong nhóm Queries. Hãy chờ báo cáo cập nhật trước khi chạy lượt kế tiếp.
+Nếu dự án thiếu tệp hoặc có tệp rỗng, SortingLab khôi phục các tệp đó
+từ mẫu và giữ các tệp có nội dung.
 Lần đầu, Windows có thể yêu cầu chọn ứng dụng mở PBIP hoặc Power BI yêu cầu
 xác nhận nguồn CSV. Hãy kiểm tra đường dẫn trước khi xác nhận.
 Nếu báo cáo không tự mở, mở tệp PBIP ghi trên trang kết quả. Nếu số liệu chưa đổi,

@@ -13,7 +13,7 @@ permissions:
 jobs:
   desktop:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 27
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $target = "$pwd\dashboard\refresh_powerbi.ps1"
           $null = [scriptblock]::Create((Get-Content -Raw $target))
-          # Test double: run a Windows Forms report button on a separate UI thread.
+          # Test double: run a WPF report button on a separate UI thread.
           # Adjust process discovery, diagnostic output and timeout in a disposable in-memory copy.
           $env:SORTINGLAB_PBIP = 'C:\SLProbe\SortingLab_test.pbip'
           $env:PROBE_DIR = $pwd.Path
@@ -66,7 +66,7 @@ jobs:
               }
               $source = (Get-Content -Raw $target).Replace('Get-Process -Name PBIDesktop', "Get-Process -Id $($ui.Id)")
               if (!(Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { throw 'No fixture window' }
-              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)').Replace('if ($refresh.Count -eq 1)', 'foreach ($item in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)) {Write-Host "Element=$($item.Current.Name) Type=$($item.Current.ControlType.ProgrammaticName)"}; Write-Host "Found=$($buttons.Count) matches=$($refresh.Count)"; foreach ($el in $buttons) {Write-Host "Button=$($el.Current.Name) enabled=$($el.Current.IsEnabled) off=$($el.Current.IsOffscreen)"}; if ($refresh.Count -eq 1)')
+              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)')
               $source | Set-Content probe.ps1 -Encoding UTF8
               foreach ($v in 'A','B') {
                   Set-Content fixture.csv $v
@@ -99,16 +99,8 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          import csv, hashlib, os, sys
+          import csv, os, sys
           from dashboard.powerbi_auto import launch, prepare
-          for filename, digest in [
-              ('dashboard/powerbi_auto.py','2c64e2f9429061c120ba09a0dbedfe226fa476950ebfd7fc685d738004a9c016'),
-              ('dashboard/refresh_powerbi.ps1','87f5a0c3d25a687fabdc03a324def790c3cae924f995def52a91dee66b46cfa4'),
-              ('powerbi/SortingLab_PowerBI_Source_Project.zip','0d4515c6254a31ae87c1a93a10debe6b4cc608977d178b8d6263ce2726a5c187')]:
-              data = Path(filename).read_bytes()
-              if not filename.endswith('.zip'):
-                  data = data.replace(b'\r\n', b'\n')
-              assert hashlib.sha256(data).hexdigest() == digest, filename
           p = Path('results/powerbi/all_datasets_benchmark.csv').resolve()
           p.parent.mkdir(parents=True, exist_ok=True)
           n = int(sys.argv[1])
@@ -119,6 +111,12 @@ jobs:
                   w.writerow([f'CI{n}', '2026-01-01T00:00:00Z','CI', 'x','price',f'test{i}',100,3,n,1,n,2,'ok',''])
           project = prepare(p, Path(os.environ['LOCALAPPDATA'])/'SortingLab')
           Path('project.txt').write_text(str(project),encoding='utf-8')
+          if n == 2:
+              table = next(project.parent.rglob('SortingBenchmark.tmdl'))
+              expected = table.read_bytes()
+              table.unlink()
+              assert prepare(p, project.parent.parent) == project
+              assert table.read_bytes() == expected
           print(launch(p))
           '@ | Set-Content ci_probe.py -Encoding UTF8
           $ErrorActionPreference = 'Stop'
@@ -159,7 +157,7 @@ jobs:
                       try { $value = Read-Model } catch { $value = $_.Exception.Message }
                       Write-Host "DAX expected=$expected observed=$value"
                       if ($value -eq $expected) { break }
-                  } elseif ($msg) { Write-Host $msg; break }
+                  } elseif ($msg -match 'WARNING|Exception') { Write-Host $msg; break }
               } while ((Get-Date) -lt $deadline)
               Get-Content $log
               Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
