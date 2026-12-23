@@ -1,6 +1,5 @@
 """Local, offline dashboard backed by the measured CSV and real sort kernels."""
 import csv
-from dashboard.single_report import publish
 import uuid
 from contextlib import contextmanager
 import hashlib
@@ -23,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, urlencode
 
+from dashboard.single_report import publish
 from dashboard.ui import render_page
 from dashboard.views import real_data_body, batch_body, selection_body, latest_body, tools_body
 from sortinglab.real_data_plus import run_csv, numeric_columns, read_values
@@ -728,7 +728,8 @@ class Handler(BaseHTTPRequestHandler):
                     if OUTPUT.is_file():
                         with OUTPUT.open(encoding='utf-8-sig', newline='') as stream:
                             rows = list(csv.DictReader(stream))
-                    result = page_shell('Dashboard', latest_body(OUTPUT.is_file(), rows))
+                    message = getattr(self.server, 'single_report_message', '')
+                    result = page_shell('Dashboard', latest_body(OUTPUT.is_file(), rows, message))
                 else:
                     raise ValueError('Chế độ xem không hợp lệ')
                 self.respond(200, result.encode(), 'text/html; charset=utf-8')
@@ -840,6 +841,7 @@ class Handler(BaseHTTPRequestHandler):
                     message = ''
                     if self.headers.get('Sec-Fetch-Site') == 'same-origin' and self.headers.get('X-SortingLab') == 'benchmark':
                         message = publish(results, OUTPUT.parent, (dist, seed))
+                        self.server.single_report_message = ''
                 data = generate(n, dist, seed)
                 output = ALGORITHMS["timsort"](data)
                 self.json(200, {
@@ -947,7 +949,7 @@ class Handler(BaseHTTPRequestHandler):
                     record_history(rows)
                     build(OUTPUT,OUTPUT.with_name('FINAL_DASHBOARD.html'))
                     if self.headers.get('Sec-Fetch-Site') == 'same-origin':
-                        publish(rows, OUTPUT.parent)
+                        self.server.single_report_message = publish(rows, OUTPUT.parent)
                 self.send_response(303);self.send_header('Location','/powerbi');self.send_header('Content-Length','0');self.end_headers()
             else:self.json(404,{'error':'Not found'})
         except Exception as exc:

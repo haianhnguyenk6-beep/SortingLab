@@ -1,0 +1,108 @@
+name: Power BI single benchmark desktop check
+on:
+  workflow_dispatch:
+    inputs:
+      accept_eula:
+        description: 'I accept the Microsoft Power BI Desktop EULA and authorize installation on this runner'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install signed Microsoft Power BI Desktop
+        if: inputs.accept_eula == true
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = "$env:ProgramFiles\Microsoft Power BI Desktop\bin\PBIDesktop.exe"
+          if (!(Test-Path $exe)) {
+              $installer = "$env:RUNNER_TEMP\PBIDesktopSetup_x64.exe"
+              curl.exe -fLsS --retry 2 -o $installer https://download.microsoft.com/download/8/8/0/880bca75-79dd-466a-927d-1abf1f5454b0/PBIDesktopSetup_x64.exe
+              if ($LASTEXITCODE) { throw 'Download failed' }
+              $sig = Get-AuthenticodeSignature $installer
+              if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') { throw 'Invalid Microsoft signature' }
+              $p = Start-Process $installer -ArgumentList '-quiet','-norestart','LANGUAGE=en-US','ACCEPT_EULA=1' -Wait -PassThru
+              if ($p.ExitCode -notin @(0,3010)) { throw "Setup failed: $($p.ExitCode)" }
+          }
+          (Get-Item $exe).VersionInfo.ProductVersion
+          Get-Item 'Registry::HKEY_CLASSES_ROOT\.pbip' -ErrorAction Continue
+      - name: Verify both single benchmarks with DAX and capture Desktop
+        if: inputs.accept_eula == true
+        shell: powershell
+        run: |
+          python -m pip install numpy matplotlib pillow
+          New-Item captures -ItemType Directory
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $dll = Get-ChildItem "$env:ProgramFiles\Microsoft Power BI Desktop\bin" -Recurse -Filter Microsoft.AnalysisServices.AdomdClient.dll | Select-Object -First 1
+          if (!$dll) {
+              nuget install Microsoft.AnalysisServices.AdomdClient.retail.amd64 -Source https://api.nuget.org/v3/index.json -OutputDirectory C:\SLDeps -NonInteractive
+              $dll = Get-ChildItem C:\SLDeps -Recurse -Filter Microsoft.AnalysisServices.AdomdClient.dll | Select-Object -First 1
+          }
+          if (!$dll) { throw 'ADOMD.NET missing' }
+          [void][Reflection.Assembly]::LoadFrom($dll.FullName)
+          function Read-Model {
+              $engine = @(Get-Process msmdsrv -ErrorAction SilentlyContinue)
+              if ($engine.Count -ne 1) { throw "Local model engines: $($engine.Count)" }
+              $port = (Get-NetTCPConnection -State Listen -OwningProcess $engine[0].Id | Select-Object -First 1).LocalPort
+              $conn = [Microsoft.AnalysisServices.AdomdClient.AdomdConnection]::new("Data Source=localhost:$port;Connect Timeout=4")
+              try {
+                  $conn.Open()
+                  $cmd = $conn.CreateCommand()
+                  $cmd.CommandText = 'EVALUATE ROW("Rows", COUNTROWS(SortingBenchmark), "ID", SELECTEDVALUE(SortingBenchmark[run_id]), "Time", COUNT(SortingBenchmark[median_ms]), "Memory", COUNT(SortingBenchmark[peak_kb]))'
+                  $reader = $cmd.ExecuteReader()
+                  if ($reader.Read()) { return "$($reader.GetValue(0))/$($reader.GetValue(1))/$($reader.GetValue(2))/$($reader.GetValue(3))" }
+              } finally { $conn.Dispose() }
+          }
+          foreach ($n in 'experiment','real-life') {
+              python -X utf8 -m scripts.probe_single $n
+              if ($LASTEXITCODE) { throw 'V3 launch failed' }
+              $project = Get-Content -Encoding UTF8 project.txt
+              $log = Join-Path (Split-Path $project) 'refresh.log'
+              $deadline = (Get-Date).AddSeconds(145)
+              $expected = Get-Content expected.txt
+              $value = ''
+              do {
+                  Start-Sleep 4
+                  $msg = Get-Content -Raw $log -ErrorAction SilentlyContinue
+                  if ($msg -match 'Refresh requested') {
+                      try { $value = Read-Model } catch { $value = $_.Exception.Message }
+                      Write-Host "DAX expected=$expected observed=$value"
+                      if ($value -eq $expected) { break }
+                  } elseif ($msg -match 'WARNING|Exception') { Write-Host $msg; break }
+              } while ((Get-Date) -lt $deadline)
+              Get-Content $log
+              $window = (Get-Process PBIDesktop | Where-Object MainWindowTitle -like '*SortingLab*' | Select-Object -First 1).MainWindowHandle
+              if ($window) {
+                  python -c "import ctypes; u=ctypes.windll.user32; u.ShowWindow($window,3); u.SetForegroundWindow($window)"
+              }
+              Start-Sleep 10
+              python -c "from PIL import ImageGrab; ImageGrab.grab().save('captures/$n.png')"
+              Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
+              if ($value -ne $expected) {
+                  $root = [System.Windows.Automation.AutomationElement]::RootElement
+                  $root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {
+                      Write-Host "Window: $($_.Current.Name)"
+                  }
+                  throw "Refresh not confirmed for $expected"
+              }
+              Write-Host "Verified $value"
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.accept_eula == true
+        with:
+          name: desktop
+          path: captures/*.png
