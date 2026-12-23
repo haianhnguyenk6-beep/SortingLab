@@ -84,11 +84,19 @@ jobs:
           $exe = "$env:ProgramFiles\Microsoft Power BI Desktop\bin\PBIDesktop.exe"
           if (!(Test-Path $exe)) {
               $installer = "$env:RUNNER_TEMP\PBIDesktopSetup_x64.exe"
-              curl.exe -fLsS --retry 2 -o $installer https://download.microsoft.com/download/8/8/0/880bca75-79dd-466a-927d-1abf1f5454b0/PBIDesktopSetup_x64.exe
+              curl.exe -fLsS --connect-timeout 20 --max-time 150 --retry 1 -o $installer https://download.microsoft.com/download/8/8/0/880bca75-79dd-466a-927d-1abf1f5454b0/PBIDesktopSetup_x64.exe
               if ($LASTEXITCODE) { throw 'Download failed' }
               $sig = Get-AuthenticodeSignature $installer
               if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') { throw 'Invalid Microsoft signature' }
-              $p = Start-Process $installer -ArgumentList '-quiet','-norestart','LANGUAGE=en-US','ACCEPT_EULA=1' -Wait -PassThru
+              Write-Host "Validated digital signature on $((Get-Item $installer).Length) bytes"
+              $p = Start-Process $installer -ArgumentList '-quiet','-norestart','LANGUAGE=en-US','ACCEPT_EULA=1','-log',"$env:RUNNER_TEMP\pbiinstall.log" -PassThru
+              if (!$p.WaitForExit(240000)) {
+                  Get-Content "$env:RUNNER_TEMP\pbiinstall.log" -Tail 20 -ErrorAction Continue
+                  Get-Process | Where-Object MainWindowTitle | Format-Table ProcessName,MainWindowTitle
+                  throw 'Installer timeout'
+              }
+              $p.Refresh()
+              Get-Content "$env:RUNNER_TEMP\pbiinstall.log" -Tail 5 -ErrorAction Continue
               if ($p.ExitCode -notin @(0,3010)) { throw "Setup failed: $($p.ExitCode)" }
           }
           (Get-Item $exe).VersionInfo.ProductVersion
@@ -159,7 +167,7 @@ jobs:
                       try { $value = Read-Model } catch { $value = $_.Exception.Message }
                       Write-Host "DAX expected=$expected observed=$value"
                       if ($value -eq $expected) { break }
-                  } elseif ($msg) { Write-Host $msg; break }
+                  } elseif ($msg -match 'WARNING|Exception|error|cannot') { Write-Host $msg; break }
               } while ((Get-Date) -lt $deadline)
               Get-Content $log
               Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
@@ -167,6 +175,11 @@ jobs:
                   $root = [System.Windows.Automation.AutomationElement]::RootElement
                   $root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {
                       Write-Host "Window: $($_.Current.Name)"
+                      if ($_.Current.Name -match 'SortingLab|Power BI|Microsoft|Error') {
+                          $_.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {
+                              if ($_.Current.Name -and !$_.Current.IsOffscreen) { Write-Host "UI $($_.Current.ControlType.ProgrammaticName) $($_.Current.Name) $($_.Current.AutomationId)" }
+                          } | Select-Object -First 130
+                      }
                   }
                   throw "Refresh not confirmed for $expected"
               }
