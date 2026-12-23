@@ -42,7 +42,7 @@ CSV cần tiêu đề, phân cách bằng dấu phẩy và mã hóa UTF-8. Giá 
 ## Power BI tự động trên Windows
 
 Cài Power BI Desktop có hỗ trợ dự án PBIP. Mở START.bat rồi chọn Benchmark All
-trong Edge hoặc Chrome. Giữ dấu chọn **Tự mở và làm mới Power BI Desktop**.
+trong Edge hoặc Chrome. Nhấn **Chạy benchmark tổng hợp**.
 Khi ghi xong CSV, SortingLab tạo một bản dự án hai trang trong
 `%LOCALAPPDATA%\SortingLab\SortingLab_<mã>` và liên kết trực tiếp tới
 `results/powerbi/all_datasets_benchmark.csv` của thư mục hiện tại.
@@ -56,7 +56,7 @@ Nếu báo cáo không tự mở, mở tệp PBIP ghi trên trang kết quả. N
 chọn Home → Refresh. Không cần sửa đường dẫn. Xem refresh.log cạnh PBIP khi cần.
 Đối chiếu Total Records với số dòng trên trang kết quả sau khi xóa bộ lọc.
 Thao tác tự động phụ thuộc phiên bản, ngôn ngữ giao diện và quyền chạy PowerShell.
-Bỏ dấu chọn nếu chỉ muốn xuất CSV.
+Sau khi ghi xong CSV, ứng dụng tự gửi yêu cầu mở hoặc làm mới Power BI Desktop.
 
 ## Power BI
 

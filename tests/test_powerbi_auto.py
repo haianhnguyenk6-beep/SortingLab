@@ -38,6 +38,14 @@ class TestPowerBI(unittest.TestCase):
         threading.Thread(target=app.serve_forever, daemon=True).start()
         self.addCleanup(app.shutdown)
 
+        conn = HTTPConnection('127.0.0.1', app.server_port, timeout=5)
+        self.addCleanup(conn.close)
+        conn.request('GET', '/batch')
+        page = conn.getresponse().read().decode('utf-8')
+        self.assertIn('Chạy benchmark tổng hợp', page)
+        self.assertNotIn('name="powerbi"', page)
+        self.assertNotIn('Tự mở và làm mới Power BI Desktop', page)
+
         def post(body, site='same-origin'):
             conn = HTTPConnection('127.0.0.1', app.server_port, timeout=5)
             try:
@@ -50,8 +58,7 @@ class TestPowerBI(unittest.TestCase):
 
         with patch.object(server, 'run_all_datasets', return_value=([{}], [])), \
                 patch.object(bi, 'launch', return_value='Requested') as launch:
-            post(b'powerbi=1', 'cross-site')
-            post(b'')
+            post(b'', 'cross-site')
             launch.assert_not_called()
-            self.assertIn(b'Requested', post(b'powerbi=1'))
+            self.assertIn(b'Requested', post(b''))
             launch.assert_called_once_with(server.BATCH_OUTPUT)

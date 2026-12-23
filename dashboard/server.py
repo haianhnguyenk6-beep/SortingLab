@@ -858,11 +858,11 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length','0'))
             if length<0 or length>MAX_UPLOAD or (length==0 and self.path not in ('/use-local-kaggle','/kaggle-download','/batch-run','/clear-history')): raise ValueError('CSV phải nhỏ hơn 12 MB')
             if self.path == '/batch-run':
-                params = parse_qs(self.rfile.read(length).decode('utf-8'))
+                self.rfile.read(length)
                 powerbi = ''
                 with benchmark_session():
                     rows, missing = run_all_datasets()
-                    if params.get('powerbi') == ['1'] and self.headers.get('Sec-Fetch-Site') == 'same-origin':
+                    if self.headers.get('Sec-Fetch-Site') == 'same-origin':
                         from dashboard.powerbi_auto import launch
                         powerbi = launch(BATCH_OUTPUT)
                 msg = 'Đã tạo '+str(len(rows))+' kết quả từ CSV cục bộ. Dataset thiếu hoặc không hợp lệ đã bỏ qua: '+('; '.join(missing) if missing else 'không có')
