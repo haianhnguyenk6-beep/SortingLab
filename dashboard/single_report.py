@@ -28,10 +28,6 @@ def publish(rows, folder, experiment=None):
     return launch(target)
 
 
-COLORS = {'insertion': '#d1495b', 'merge': '#00798c', 'quick_last': '#e0a100',
-          'quick_mo3': '#30638e', 'heap': '#794c9e', 'timsort': '#238543'}
-
-
 def winner(column):
     return (f'VAR ValidRows = FILTER(SortingBenchmark, SortingBenchmark[status] = "ok" '
             f'&& NOT ISBLANK(SortingBenchmark[{column}])) '
@@ -47,17 +43,16 @@ CARDS = {
 }
 
 
-def data_point(key, color):
-    field = {'Expression': {'SourceRef': {'Entity': 'SortingBenchmark'}}, 'Property': 'algorithm'}
-    match = {'Expressions': [{'Column': field}], 'Values': [[{'Literal': {'Value': f"'{key}'"}}]]}
-    return {'selector': {'data': [{'scopeId': {'In': match}}]},
-            'properties': {'fill': {'solid': {'color': {'expr': {'Literal': {'Value': f"'{color}'"}}}}}}}
-
-
 def layout(root):
     table = next(root.glob('*.SemanticModel/definition/tables/SortingBenchmark.tmdl'))
     text = table.read_text(encoding='utf-8')
     measures = ''.join(f"\tmeasure '{name}' = {formula}\n\n" for name, formula in CARDS.values())
+    # A separate legend field keeps the algorithm colors stable across both charts.
+    text = text.replace('\tcolumn algorithm', (
+        '\tcolumn Legend\n\t\tdataType: string\n\t\tsummarizeBy: none\n'
+        '\t\tsourceColumn: Legend\n\n\tcolumn algorithm'))
+    text = text.replace('\n\t\t\t\tTyped\n',
+                        '\n\t\t\t\tTable.DuplicateColumn(Typed, "algorithm", "Legend")\n')
     table.write_text(text.replace('\tmeasure ', measures + '\tmeasure ', 1), encoding='utf-8')
     pages = next(root.glob('*.Report/definition/pages'))
     first = pages / json.loads((pages / 'pages.json').read_bytes())['pageOrder'][0]
@@ -76,9 +71,13 @@ def layout(root):
             visual = item['visual'] = json.loads(json.dumps(bar).replace('Avg Runtime (ms)', measure))
             title = 'Bộ nhớ đỉnh (KiB)' if memory else 'Thời gian trung vị (ms)'
             item['position'].update(x=975 if memory else 35, y=240, width=910, height=790)
+            visual['visualType'] = 'barChart'
+            state = visual['query']['queryState']
+            state['Series'] = json.loads(json.dumps(state['Category']).replace('algorithm', 'Legend'))
+            state['Series']['projections'][0].pop('active', None)
             visual['objects'] = {
                 'labels': [{'properties': {'show': {'expr': {'Literal': {'Value': 'true'}}}}}],
-                'dataPoint': [data_point(k, v) for k, v in COLORS.items()]}
+                'legend': [{'properties': {'show': {'expr': {'Literal': {'Value': 'false'}}}}}]}
         elif kind == 'cardVisual' and item['position']['y'] < 100:
             old = visual['query']['queryState']['Data']['projections'][0]['field']['Measure']['Property']
             title = CARDS[old][0]

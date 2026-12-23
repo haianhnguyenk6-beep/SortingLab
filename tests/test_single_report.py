@@ -21,10 +21,11 @@ def test_report_switches_sources_and_keeps_batch_separate(tmp_path, monkeypatch)
     table = next(project.parent.rglob('SortingBenchmark.tmdl')).read_text(encoding='utf-8')
     assert str(source) in table and 'Table.TransformColumnTypes' in table
     assert 'Nhanh nhất' in table and 'Ít bộ nhớ nhất' in table
+    assert 'Table.DuplicateColumn' in table
     pages = next(project.parent.rglob('pages.json'))
     first = pages.parent / json.loads(pages.read_bytes())['activePageName']
     charts = [json.loads(p.read_bytes())['visual'] for p in first.rglob('visual.json')]
-    bars = [v for v in charts if v['visualType'] == 'clusteredBarChart']
+    bars = [v for v in charts if v['visualType'] == 'barChart']
     assert len(bars) == 2
     assert {v['query']['queryState']['Y']['projections'][0]['field']['Measure']['Property']
             for v in bars} == {'Avg Runtime (ms)', 'Avg Peak Memory (KiB)'}
