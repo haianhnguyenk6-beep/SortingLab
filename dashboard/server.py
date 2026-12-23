@@ -858,11 +858,15 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length','0'))
             if length<0 or length>MAX_UPLOAD or (length==0 and self.path not in ('/use-local-kaggle','/kaggle-download','/batch-run','/clear-history')): raise ValueError('CSV phải nhỏ hơn 12 MB')
             if self.path == '/batch-run':
-                self.rfile.read(length)
+                params = parse_qs(self.rfile.read(length).decode('utf-8'))
+                powerbi = ''
                 with benchmark_session():
                     rows, missing = run_all_datasets()
+                    if params.get('powerbi') == ['1'] and self.headers.get('Sec-Fetch-Site') == 'same-origin':
+                        from dashboard.powerbi_auto import launch
+                        powerbi = launch(BATCH_OUTPUT)
                 msg = 'Đã tạo '+str(len(rows))+' kết quả từ CSV cục bộ. Dataset thiếu hoặc không hợp lệ đã bỏ qua: '+('; '.join(missing) if missing else 'không có')
-                body = "<div class='panel'><h1>Benchmark tổng hợp hoàn tất</h1><p>"+html.escape(msg)+"</p><p><a class=download-btn href='/export-batch-excel' role=button><span aria-hidden=true>↓</span> Tải Excel tổng hợp</a> <a class=download-btn href='/export-batch' role=button><span aria-hidden=true>↓</span> Tải CSV tổng hợp</a> <a href='/history'>Xem lịch sử</a> <a href='/batch'>Chạy lại</a></p></div>"
+                body = "<div class='panel'><h1>Benchmark tổng hợp hoàn tất</h1><p>"+html.escape(msg)+"</p><p>"+html.escape(powerbi)+"</p><p><a class=download-btn href='/export-batch-excel' role=button><span aria-hidden=true>↓</span> Tải Excel tổng hợp</a> <a class=download-btn href='/export-batch' role=button><span aria-hidden=true>↓</span> Tải CSV tổng hợp</a> <a href='/history'>Xem lịch sử</a> <a href='/batch'>Chạy lại</a></p></div>"
                 self.respond(200,page_shell('Hoàn tất',body).encode(),'text/html; charset=utf-8')
             elif self.path == '/clear-history':
                 params = parse_qs(self.rfile.read(length).decode('utf-8'))

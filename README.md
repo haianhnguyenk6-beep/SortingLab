@@ -39,6 +39,25 @@ CSV cần tiêu đề, phân cách bằng dấu phẩy và mã hóa UTF-8. Giá 
 
 Ở mẫu trên 4.000 phần tử, các trường hợp có nguy cơ chi phí bậc hai được ghi `skipped`. Mỗi thuật toán CSV được chạy trong tiến trình riêng, giới hạn 15 giây cho kiểm tra đầu ra, đo thời gian và bộ nhớ. Quá hạn được ghi `timeout`, sau đó tiếp tục thuật toán khác. Lý do được giữ trong CSV xuất ra.
 
+## Power BI tự động trên Windows
+
+Cài Power BI Desktop có hỗ trợ dự án PBIP. Mở START.bat rồi chọn Benchmark All
+trong Edge hoặc Chrome. Giữ dấu chọn **Tự mở và làm mới Power BI Desktop**.
+Khi ghi xong CSV, SortingLab tạo một bản dự án hai trang trong
+`%LOCALAPPDATA%\SortingLab\SortingLab_<mã>` và liên kết trực tiếp tới
+`results/powerbi/all_datasets_benchmark.csv` của thư mục hiện tại.
+Chuyển thư mục rồi chạy lại sẽ tạo dự án tương ứng. File PBIX gốc vẫn giữ dữ liệu mẫu.
+
+Hãy để tab Home và thanh công cụ Power BI hiển thị. SortingLab tìm cửa sổ đúng mã
+và yêu cầu làm mới qua nút Refresh hoặc Làm mới trong tối đa 110 giây.
+Lần đầu, Windows có thể yêu cầu chọn ứng dụng mở PBIP hoặc Power BI yêu cầu
+xác nhận nguồn CSV. Hãy kiểm tra đường dẫn trước khi xác nhận.
+Nếu báo cáo không tự mở, mở tệp PBIP ghi trên trang kết quả. Nếu số liệu chưa đổi,
+chọn Home → Refresh. Không cần sửa đường dẫn. Xem refresh.log cạnh PBIP khi cần.
+Đối chiếu Total Records với số dòng trên trang kết quả sau khi xóa bộ lọc.
+Thao tác tự động phụ thuộc phiên bản, ngôn ngữ giao diện và quyền chạy PowerShell.
+Bỏ dấu chọn nếu chỉ muốn xuất CSV.
+
 ## Power BI
 
 Xem [hướng dẫn Power BI](powerbi/PowerBI_Dashboard_Instructions.md). Luồng web ghi:

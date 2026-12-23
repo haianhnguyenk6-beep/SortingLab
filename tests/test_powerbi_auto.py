@@ -1,0 +1,57 @@
+import json
+import threading
+import unittest
+from http.client import HTTPConnection
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from dashboard import powerbi_auto as bi
+from dashboard import server
+
+
+class TestPowerBI(unittest.TestCase):
+    def test_auto_project_tracks_csv(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        tmp_path = Path(tmp.name)
+        home = tmp_path / 'Power BI'
+        for folder in ('Dữ liệu A', 'Folder B'):
+            csv = tmp_path / folder / 'all_datasets_benchmark.csv'
+            csv.parent.mkdir()
+            csv.write_text('n\n1\n')
+            project = bi.prepare(csv, home)
+            report = json.loads(project.read_text())['artifacts'][0]['report']['path']
+            pbir = project.parent / report / 'definition.pbir'
+            model = json.loads(pbir.read_text())['datasetReference']['byPath']['path']
+            table = pbir.parent / model / 'definition/tables/SortingBenchmark.tmdl'
+            query = table.read_text(encoding='utf-8')
+            assert str(csv.resolve()) in query and '#table(' not in query
+            assert len(list(pbir.parent.glob('definition/pages/*/page.json'))) == 2
+            csv.write_text('n\n2\n')
+            assert bi.prepare(csv, home) == project
+        assert len(list(home.glob('*/*.pbip'))) == 2
+
+    def test_auto_only_after_local_submit(self):
+        app = server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
+        self.addCleanup(app.server_close)
+        threading.Thread(target=app.serve_forever, daemon=True).start()
+        self.addCleanup(app.shutdown)
+
+        def post(body, site='same-origin'):
+            conn = HTTPConnection('127.0.0.1', app.server_port, timeout=5)
+            try:
+                conn.request('POST', '/batch-run', body, {'Sec-Fetch-Site': site})
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                return response.read()
+            finally:
+                conn.close()
+
+        with patch.object(server, 'run_all_datasets', return_value=([{}], [])), \
+                patch.object(bi, 'launch', return_value='Requested') as launch:
+            post(b'powerbi=1', 'cross-site')
+            post(b'')
+            launch.assert_not_called()
+            self.assertIn(b'Requested', post(b'powerbi=1'))
+            launch.assert_called_once_with(server.BATCH_OUTPUT)
