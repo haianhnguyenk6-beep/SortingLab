@@ -1,0 +1,29 @@
+name: Power BI V3 desktop check
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/powerbi-v3-refresh]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify interactive Windows session and V3 project
+        shell: powershell
+        run: |
+          $sid = (Get-Process -Id $PID).SessionId
+          Write-Host "Session=$sid Interactive=$([Environment]::UserInteractive)"
+          Write-Host "Power BI present=$(Test-Path 'C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe')"
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          Write-Host "Desktop=$([System.Windows.Automation.AutomationElement]::RootElement.Current.Name)"
+          python -c "from dashboard.powerbi_auto import prepare; from pathlib import Path; p = Path('probe.csv'); p.write_text('n\n1\n'); print(prepare(p, Path('C:/SLProbe')))"
+          if ($sid -eq 0 -or ![Environment]::UserInteractive) { throw 'No interactive Windows session' }
