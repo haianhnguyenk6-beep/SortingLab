@@ -162,7 +162,7 @@
     $("#demoResults").hidden = true; $("#demoEmpty").hidden = true;
     try {
       const data = await readJSON("/api/demo?"+params);
-      table($("#demoTable"),data.rows,true); bars($("#demoBars"),data.rows);
+      table($("#demoTable"),data.rows,true); renderMetrics($("#demoBars"),data.rows);
       $("#sample").textContent = "12 phần tử đầu: " + data.first.join(", ") + "\n12 phần tử cuối: " + data.last.join(", ");
       $("#demoResults").hidden = false; status.dataset.state = "done";
       status.textContent = "Đã đo " + validRows(data.rows).length + "/6 thuật toán · " + distributions[data.distribution] + " · n = " + plain(data.n) + " · seed " + data.seed + ". Thời gian là kết quả của lần chạy này.";

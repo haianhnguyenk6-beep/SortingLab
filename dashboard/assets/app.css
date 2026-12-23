@@ -35,3 +35,14 @@ table{font-size:12px}th{font-size:11px}.rank-name,.rank-time{font-size:12px}.kpi
 .tools-grid .tool-link>span:first-child{display:block;text-align:center;width:100%}
 .tools-grid .tool-link small{text-align:center}
 .tools-grid .tool-link>span:last-child{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
+
+#demoResults{display:block}
+#demoResults[hidden]{display:none}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;margin:18px 0}
+.metrics section{background:white;border:1px solid var(--border);border-radius:14px;padding:20px}
+.metrics h3{margin:0 0 8px;font-size:17px}
+.metrics p{color:var(--accent-dark);font-weight:600;margin-bottom:18px}
+.metrics section>div{display:grid;grid-template-columns:94px 1fr 78px;align-items:center;gap:8px;min-height:36px;font-size:13px}
+.metrics i,.metrics b{display:block;height:12px;border-radius:4px;background:#eff3f5}
+.metrics strong{text-align:right;font-variant-numeric:tabular-nums}
+.metric-details summary{cursor:pointer;font-weight:600;color:var(--accent-dark);padding:12px 0}

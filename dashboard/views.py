@@ -1,5 +1,6 @@
 """Small server-rendered views for the simplified real-data workflow."""
 import html
+import json
 
 
 def steps(current):
@@ -53,10 +54,10 @@ def selection_body(filename, columns, source, title):
     <p class="table-note">Đọc các giá trị số hợp lệ đầu tiên, tối đa số phần tử bạn chọn. Các trường hợp có chi phí bậc hai ở mẫu trên 4.000 phần tử được bỏ qua. Mỗi thuật toán có giới hạn 15 giây; phép đo quá hạn được ghi là timeout và các thuật toán khác vẫn tiếp tục.</p></section>'''
 
 
-def latest_body(available):
+def latest_body(available, rows=()):
     if not available:
         return '<section class="panel empty-state"><h2>Chưa có lần chạy nào</h2><p>Chọn một CSV để tạo kết quả benchmark đầu tiên.</p><a class="button primary" href="/real-data">Chọn dữ liệu →</a></section>'
-    return '''<section class="panel"><div class="panel-head"><div><h2>Lần chạy mới nhất</h2><p>Kết quả đo trực tiếp từ CSV bạn đã chọn.</p></div></div><a class="download-btn" href="/export-excel">↓ Tải Excel (.xlsx)</a><a class="button secondary" href="/export">↓ Tải CSV</a><a class="button secondary" href="/powerbi-guide">Hướng dẫn Power BI ↗</a></section><section class="panel"><iframe title="Dashboard kết quả benchmark mới nhất" src="/report"></iframe></section>'''
+    return '''<section class="panel"><div class="panel-head"><div><h2>Lần chạy mới nhất</h2><p>Kết quả đo trực tiếp từ CSV bạn đã chọn.</p></div></div><a class="download-btn" href="/export-excel">↓ Tải Excel (.xlsx)</a><a class="button secondary" href="/export">↓ Tải CSV</a><a class="button secondary" href="/powerbi-guide">Hướng dẫn Power BI ↗</a></section><div id="latestMetrics" class="metrics" data-rows="''' + html.escape(json.dumps(rows)) + '''"></div><details class="panel metric-details"><summary>Bảng số liệu chi tiết</summary><iframe title="Dashboard kết quả benchmark mới nhất" src="/report"></iframe></details>'''
 
 
 def tools_body():

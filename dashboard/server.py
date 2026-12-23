@@ -723,7 +723,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif view == 'explore':
                     result = insights_page(query)
                 elif view == 'latest':
-                    result = page_shell('Dashboard', latest_body(OUTPUT.is_file()))
+                    rows = []
+                    if OUTPUT.is_file():
+                        with OUTPUT.open(encoding='utf-8-sig', newline='') as stream:
+                            rows = list(csv.DictReader(stream))
+                    result = page_shell('Dashboard', latest_body(OUTPUT.is_file(), rows))
                 else:
                     raise ValueError('Chế độ xem không hợp lệ')
                 self.respond(200, result.encode(), 'text/html; charset=utf-8')
