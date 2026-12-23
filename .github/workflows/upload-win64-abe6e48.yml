@@ -1,0 +1,34 @@
+name: Upload verified Win64 ZIP to draft
+on:
+  push:
+    branches: [ci/release-win64-abe6e48]
+    paths: [.github/workflows/upload-win64-abe6e48.yml]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'haianhnguyenk6-beep/SortingLab'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cbca47bcc2a1b001492ad01196761b2ca1fa4316
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce validated package
+        run: python -u portable/build.py SortingLab_Win64.zip cache
+      - name: Check SHA-256 and attach only to the matching draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo '5c44dbbc7e9f7c1d62c059a4915c05ba440af4c2bf6f5276b259602a83d9100e  SortingLab_Win64.zip' | sha256sum --check
+          test "$(gh api repos/haianhnguyenk6-beep/SortingLab/releases/494830171 --jq '.draft and .tag_name=="win64-abe6e48" and .target_commitish=="abe6e48b597d17b0fdaeaa6f21b3369ecf902995" and (.assets|length)==0')" = true
+          gh release upload win64-abe6e48 SortingLab_Win64.zip --repo haianhnguyenk6-beep/SortingLab
