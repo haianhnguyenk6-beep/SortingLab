@@ -42,27 +42,34 @@ jobs:
           # Substitute only process discovery in a disposable in-memory copy.
           $env:SORTINGLAB_PBIP = 'C:\SLProbe\SortingLab_test.pbip'
           $env:PROBE_DIR = $pwd.Path
-          @'
-          Add-Type -AssemblyName System.Windows.Forms
-          $form = New-Object Windows.Forms.Form
-          $form.Text = 'SortingLab_test - UI test double'
-          $button = New-Object Windows.Forms.Button
-          $button.Text = 'Refresh'
-          $button.Add_Click({
-              Copy-Item "$env:PROBE_DIR\fixture.csv" "$env:PROBE_DIR\observed.csv" -Force
-          })
-          $form.Controls.Add($button)
-          [Windows.Forms.Application]::Run($form)
-          '@ | Set-Content button.ps1 -Encoding UTF8
-          $ui = Start-Process powershell -ArgumentList '-NoProfile','-STA','-File',"$pwd\button.ps1" -WindowStyle Hidden -PassThru
+          $code = @'
+          using System.IO;
+          using System.Windows.Forms;
+          public static class Fixture {
+              [System.STAThread]
+              public static void Main() {
+                  var form = new Form {Text = "SortingLab_test - UI test double"};
+                  var button = new Button {Text = "Refresh"};
+                  button.Click += delegate {File.Copy("fixture.csv","observed.csv",true);};
+                  form.Controls.Add(button);
+                  Application.Run(form);
+              }
+          }
+          '@
+          Add-Type -TypeDefinition $code -ReferencedAssemblies System.Windows.Forms,System.Drawing -OutputAssembly "$pwd\Fixture.exe" -OutputType WindowsApplication
+          $ui = Start-Process "$pwd\Fixture.exe" -PassThru
           try {
-              Start-Sleep 5
+              for ($i=0; $i -lt 20; $i++) {
+                  Start-Sleep 1
+                  if ((Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { break }
+              }
               $source = (Get-Content -Raw $target).Replace('Get-Process -Name PBIDesktop', "Get-Process -Id $($ui.Id)")
               if (!(Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { throw 'No fixture window' }
               $source | Set-Content probe.ps1 -Encoding UTF8
               foreach ($v in 'A','B') {
                   Set-Content fixture.csv $v
                   powershell -NoProfile -STA -File .\probe.ps1
+                  Start-Sleep 1
                   if ($LASTEXITCODE -or (Get-Content observed.csv) -ne $v) { throw "UI test failed: $v" }
                   Write-Host "Mock button received click $v"
               }
