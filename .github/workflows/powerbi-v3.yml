@@ -1,4 +1,4 @@
-name: Power BI V3 desktop check
+name: Power BI single benchmark desktop check
 on:
   workflow_dispatch:
     inputs:
@@ -6,8 +6,6 @@ on:
         description: 'I accept the Microsoft Power BI Desktop EULA and authorize installation on this runner'
         type: boolean
         default: false
-  push:
-    branches: [ci/powerbi-v3-refresh]
 permissions:
   contents: read
 jobs:
@@ -17,65 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          lfs: true
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify interactive Windows session and V3 project
-        shell: powershell
-        run: |
-          $sid = (Get-Process -Id $PID).SessionId
-          Write-Host "Session=$sid Interactive=$([Environment]::UserInteractive)"
-          Write-Host "Power BI present=$(Test-Path 'C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe')"
-          Add-Type -AssemblyName UIAutomationClient
-          Add-Type -AssemblyName UIAutomationTypes
-          Write-Host "Desktop=$([System.Windows.Automation.AutomationElement]::RootElement.Current.Name)"
-          python -c "from dashboard.powerbi_auto import prepare; from pathlib import Path; p = Path('probe.csv'); p.write_text('n\n1\n'); print(prepare(p, Path('C:/SLProbe')))"
-          if ($sid -eq 0 -or ![Environment]::UserInteractive) { throw 'No interactive Windows session' }
-      - name: V3 UI Automation with WPF test double only
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $target = "$pwd\dashboard\refresh_powerbi.ps1"
-          $null = [scriptblock]::Create((Get-Content -Raw $target))
-          # Test double: run a WPF report button on a separate UI thread.
-          # Adjust process discovery, diagnostic output and timeout in a disposable in-memory copy.
-          $env:SORTINGLAB_PBIP = 'C:\SLProbe\SortingLab_test.pbip'
-          $env:PROBE_DIR = $pwd.Path
-          $code = @'
-          using System.IO;
-          using System.Windows;
-          using System.Windows.Controls;
-          public static class Fixture {
-              [System.STAThread]
-              public static void Main() {
-                  var form = new Window {Width = 400, Height = 200, Title = "SortingLab_test - UI test double"};
-                  var button = new Button {Content = "Refresh"};
-                  button.Click += delegate {File.Copy("fixture.csv","observed.csv",true);};
-                  form.Topmost = true; form.Content = button;
-                  new Application().Run(form);
-              }
-          }
-          '@
-          Add-Type -TypeDefinition $code -ReferencedAssemblies PresentationCore,PresentationFramework,WindowsBase,System.Xaml -OutputAssembly "$pwd\Fixture.exe" -OutputType WindowsApplication
-          $ui = Start-Process "$pwd\Fixture.exe" -PassThru
-          try {
-              for ($i=0; $i -lt 20; $i++) {
-                  Start-Sleep 1
-                  if ((Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { break }
-              }
-              $source = (Get-Content -Raw $target).Replace('Get-Process -Name PBIDesktop', "Get-Process -Id $($ui.Id)")
-              if (!(Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { throw 'No fixture window' }
-              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)')
-              $source | Set-Content probe.ps1 -Encoding UTF8
-              foreach ($v in 'A','B') {
-                  Set-Content fixture.csv $v
-                  powershell -NoProfile -STA -File .\probe.ps1
-                  Start-Sleep 1
-                  if ($LASTEXITCODE -or (Get-Content observed.csv) -ne $v) { throw "UI test failed: $v" }
-                  Write-Host "Mock button received click $v"
-              }
-          } finally { Stop-Process -Id $ui.Id -ErrorAction SilentlyContinue }
       - name: Install signed Microsoft Power BI Desktop
         if: inputs.accept_eula == true
         shell: powershell
@@ -93,32 +37,12 @@ jobs:
           }
           (Get-Item $exe).VersionInfo.ProductVersion
           Get-Item 'Registry::HKEY_CLASSES_ROOT\.pbip' -ErrorAction Continue
-      - name: Verify actual Desktop model twice using DAX
+      - name: Verify both single benchmarks with DAX and capture Desktop
         if: inputs.accept_eula == true
         shell: powershell
         run: |
-          @'
-          from pathlib import Path
-          import csv, os, sys
-          from dashboard.powerbi_auto import launch, prepare
-          p = Path('results/powerbi/all_datasets_benchmark.csv').resolve()
-          p.parent.mkdir(parents=True, exist_ok=True)
-          n = int(sys.argv[1])
-          with p.open('w', encoding='utf-8-sig', newline='') as f:
-              w = csv.writer(f)
-              w.writerow('run_id run_utc dataset sha256 column algorithm n repeats median_ms min_ms max_ms peak_kb status reason'.split())
-              for i in range(n):
-                  w.writerow([f'CI{n}', '2026-01-01T00:00:00Z','CI', 'x','price',f'test{i}',100,3,n,1,n,2,'ok',''])
-          project = prepare(p, Path(os.environ['LOCALAPPDATA'])/'SortingLab')
-          Path('project.txt').write_text(str(project),encoding='utf-8')
-          if n == 2:
-              table = next(project.parent.rglob('SortingBenchmark.tmdl'))
-              expected = table.read_bytes()
-              table.unlink()
-              assert prepare(p, project.parent.parent) == project
-              assert table.read_bytes() == expected
-          print(launch(p))
-          '@ | Set-Content ci_probe.py -Encoding UTF8
+          python -m pip install numpy matplotlib pillow pywin32
+          New-Item captures -ItemType Directory
           $ErrorActionPreference = 'Stop'
           Add-Type -AssemblyName UIAutomationClient
           Add-Type -AssemblyName UIAutomationTypes
@@ -137,18 +61,18 @@ jobs:
               try {
                   $conn.Open()
                   $cmd = $conn.CreateCommand()
-                  $cmd.CommandText = 'EVALUATE ROW("Rows", COUNTROWS(SortingBenchmark), "ID", SELECTEDVALUE(SortingBenchmark[run_id]), "Value", SUM(SortingBenchmark[median_ms]))'
+                  $cmd.CommandText = 'EVALUATE ROW("Rows", COUNTROWS(SortingBenchmark), "ID", SELECTEDVALUE(SortingBenchmark[run_id]), "Time", COUNT(SortingBenchmark[median_ms]), "Memory", COUNT(SortingBenchmark[peak_kb]))'
                   $reader = $cmd.ExecuteReader()
-                  if ($reader.Read()) { return "$($reader.GetValue(0))/$($reader.GetValue(1))/$($reader.GetValue(2))" }
+                  if ($reader.Read()) { return "$($reader.GetValue(0))/$($reader.GetValue(1))/$($reader.GetValue(2))/$($reader.GetValue(3))" }
               } finally { $conn.Dispose() }
           }
-          foreach ($n in 2,5) {
-              python -X utf8 ci_probe.py $n
+          foreach ($n in 'experiment','real-life') {
+              python -X utf8 -m scripts.probe_single $n
               if ($LASTEXITCODE) { throw 'V3 launch failed' }
               $project = Get-Content -Encoding UTF8 project.txt
               $log = Join-Path (Split-Path $project) 'refresh.log'
               $deadline = (Get-Date).AddSeconds(145)
-              $expected = "$n/CI$n/$($n*$n)"
+              $expected = Get-Content expected.txt
               $value = ''
               do {
                   Start-Sleep 4
@@ -160,6 +84,12 @@ jobs:
                   } elseif ($msg -match 'WARNING|Exception') { Write-Host $msg; break }
               } while ((Get-Date) -lt $deadline)
               Get-Content $log
+              $window = (Get-Process PBIDesktop | Where-Object MainWindowTitle -like '*SortingLab*' | Select-Object -First 1).MainWindowHandle
+              if ($window) {
+                  python -c "import ctypes; u=ctypes.windll.user32; u.ShowWindow($window,3); u.SetForegroundWindow($window)"
+              }
+              Start-Sleep 10
+              python -m scripts.capture_desktop $window $n
               Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
               if ($value -ne $expected) {
                   $root = [System.Windows.Automation.AutomationElement]::RootElement
@@ -170,3 +100,9 @@ jobs:
               }
               Write-Host "Verified $value"
           }
+
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.accept_eula == true
+        with:
+          name: desktop
+          path: captures/*.png
