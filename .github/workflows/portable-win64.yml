@@ -1,0 +1,24 @@
+name: Verify Win64 package
+on:
+  push:
+    branches: [ci/portable-win64-abe6e48]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package pinned x64 runtime, libraries and LFS datasets
+        run: python -u portable/build.py portable.zip cache
+      - name: Verify extracted files, START.bat, two single runs, batch and PBIP generation
+        run: python -u portable/test_zip.py

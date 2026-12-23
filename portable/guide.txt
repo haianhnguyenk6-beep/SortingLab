@@ -1,0 +1,44 @@
+SORTINGLAB  |  WINDOWS 64-BIT  |  abe6e48
+
+KHỞI ĐỘNG
+1. Chọn Extract All (Giải nén tất cả). Nên dùng đường dẫn ngắn, có quyền ghi,
+   ví dụ D:\SortingLab. Không mở START.bat trực tiếp bên trong tệp ZIP.
+2. Nhấp đúp START.bat. Giữ cửa sổ này mở trong khi dùng.
+3. Nếu trình duyệt không tự mở, sao chép địa chỉ http://127.0.0.1:.../
+   trong cửa sổ vào Edge hoặc Chrome. Dùng Ctrl+C để dừng máy chủ.
+4. Có thể kiểm tra riêng bằng cách mở Command Prompt tại đây và chạy
+   START.bat --check
+
+Python 3.12.10 x64, NumPy và Matplotlib nằm trong runtime. Không phải
+cài thêm Python, Git hay tải CSV. Giữ nguyên cấu trúc thư mục khi sao chép.
+
+CHẠY VÀ XEM POWER BI
+Cài Microsoft Power BI Desktop 64-bit hỗ trợ PBIP nếu cần xem báo cáo
+trên Desktop. Ứng dụng Microsoft này được cài riêng từ trang chính thức
+https://www.microsoft.com/download/details.aspx?id=58494
+Dashboard và phép đo cục bộ chạy được khi chưa cài Power BI Desktop.
+
+• Experiment Data → Chạy 6 thuật toán.
+• Real-life Data → chọn CSV, cột số và số phần tử → Chạy benchmark.
+  Hai chế độ trên cập nhật cùng một báo cáo Benchmark đơn. Nguồn mới nhất
+  nằm ở results\powerbi\single_benchmark.csv. Trang đầu so sánh thời gian
+  và bộ nhớ, trang thứ hai có chi tiết. Home → Transform data →
+  SortingBenchmark cho phép xem các bước Power Query.
+• Benchmark All → Chạy benchmark tổng hợp. Báo cáo riêng dùng tệp
+  results\powerbi\all_datasets_benchmark.csv.
+
+Sau khi đo, ứng dụng yêu cầu Desktop mở hoặc làm mới dự án PBIP tự tạo
+trong %LOCALAPPDATA%\SortingLab. Chờ làm mới xong rồi chạy tiếp.
+Nếu cần, chọn ứng dụng mở PBIP, xác nhận nguồn CSV của bạn và chọn
+Home → Refresh. Nếu không tự mở, xem đường dẫn PBIP trên trang kết quả
+và refresh.log trong thư mục dự án tương ứng.
+Tệp powerbi\SortingLab_Dashboard_Final.pbix là báo cáo mẫu tĩnh.
+Tệp powerbi\SortingLab_PowerBI_Source_Project.zip là mẫu nội bộ,
+không cần giải nén tệp này. Hãy dùng START.bat để xem số liệu mới.
+
+DỮ LIỆU CÓ SẴN
+• Superstore — Sales
+• Olist — price
+• Credit Card — Amount
+Các tệp gốc nằm trong data\kaggle. Những lần chạy mới ghi vào results\powerbi.
+Hãy lưu bản sao kết quả nếu cần và đóng CSV trong Excel trước lần đo kế tiếp.
