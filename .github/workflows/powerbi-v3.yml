@@ -32,7 +32,7 @@ jobs:
           Write-Host "Desktop=$([System.Windows.Automation.AutomationElement]::RootElement.Current.Name)"
           python -c "from dashboard.powerbi_auto import prepare; from pathlib import Path; p = Path('probe.csv'); p.write_text('n\n1\n'); print(prepare(p, Path('C:/SLProbe')))"
           if ($sid -eq 0 -or ![Environment]::UserInteractive) { throw 'No interactive Windows session' }
-      - name: V3 UI Automation with Windows Forms test double only
+      - name: V3 UI Automation with WPF test double only
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -44,19 +44,20 @@ jobs:
           $env:PROBE_DIR = $pwd.Path
           $code = @'
           using System.IO;
-          using System.Windows.Forms;
+          using System.Windows;
+          using System.Windows.Controls;
           public static class Fixture {
               [System.STAThread]
               public static void Main() {
-                  var form = new Form {Text = "SortingLab_test - UI test double"};
-                  var button = new Button {Text = "Refresh", AccessibleName = "Refresh", AccessibleRole = AccessibleRole.PushButton};
+                  var form = new Window {Width = 400, Height = 200, Title = "SortingLab_test - UI test double"};
+                  var button = new Button {Content = "Refresh"};
                   button.Click += delegate {File.Copy("fixture.csv","observed.csv",true);};
-                  form.TopMost = true; form.Controls.Add(button);
-                  Application.Run(form);
+                  form.TopMost = true; form.Content = button;
+                  new Application().Run(form);
               }
           }
           '@
-          Add-Type -TypeDefinition $code -ReferencedAssemblies System.Windows.Forms,System.Drawing -OutputAssembly "$pwd\Fixture.exe" -OutputType WindowsApplication
+          Add-Type -TypeDefinition $code -ReferencedAssemblies PresentationCore,PresentationFramework,WindowsBase,System.Xaml -OutputAssembly "$pwd\Fixture.exe" -OutputType WindowsApplication
           $ui = Start-Process "$pwd\Fixture.exe" -PassThru
           try {
               for ($i=0; $i -lt 20; $i++) {
@@ -65,7 +66,7 @@ jobs:
               }
               $source = (Get-Content -Raw $target).Replace('Get-Process -Name PBIDesktop', "Get-Process -Id $($ui.Id)")
               if (!(Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { throw 'No fixture window' }
-              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)').Replace('if ($refresh.Count -eq 1)', 'Write-Host "Found=$($buttons.Count) matches=$($refresh.Count)"; foreach ($el in $buttons) {Write-Host "Button=$($el.Current.Name) enabled=$($el.Current.IsEnabled) off=$($el.Current.IsOffscreen)"}; if ($refresh.Count -eq 1)')
+              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)').Replace('if ($refresh.Count -eq 1)', 'foreach ($item in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)) {Write-Host "Element=$($item.Current.Name) Type=$($item.Current.ControlType.ProgrammaticName)"}; Write-Host "Found=$($buttons.Count) matches=$($refresh.Count)"; foreach ($el in $buttons) {Write-Host "Button=$($el.Current.Name) enabled=$($el.Current.IsEnabled) off=$($el.Current.IsOffscreen)"}; if ($refresh.Count -eq 1)')
               $source | Set-Content probe.ps1 -Encoding UTF8
               foreach ($v in 'A','B') {
                   Set-Content fixture.csv $v
