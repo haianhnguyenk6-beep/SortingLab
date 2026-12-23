@@ -1,5 +1,6 @@
 """Build a local PBIP from the bundled report and target only its own window."""
 import hashlib
+from dashboard import single_report
 import os
 from pathlib import Path
 import shutil
@@ -24,6 +25,9 @@ def prepare(csv_path, home):
     csv_path = csv_path.resolve(strict=True)
     # Isolate different installations and keep the path short for Desktop.
     key = hashlib.sha256((str(csv_path) + QUERY).encode() + TEMPLATE.read_bytes()).hexdigest()[:12]
+    single = csv_path.name == single_report.SOURCE
+    if single:
+        key = hashlib.sha256(key.encode() + Path(single_report.__file__).read_bytes()).hexdigest()[:12]
     title = 'SortingLab_' + key
     dest = home / title
     project = dest / (title + '.pbip')
@@ -54,6 +58,8 @@ def prepare(csv_path, home):
                          title + '.SemanticModel/definition/tables/SortingBenchmark.tmdl'):
             if not (tmp / required).is_file():
                 raise ValueError('Thiếu ' + required)
+        if single:
+            single_report.layout(tmp)
         if not dest.exists():
             tmp.rename(dest)
         else:

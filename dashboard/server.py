@@ -1,5 +1,6 @@
 """Local, offline dashboard backed by the measured CSV and real sort kernels."""
 import csv
+from dashboard.single_report import publish
 import uuid
 from contextlib import contextmanager
 import hashlib
@@ -835,11 +836,14 @@ class Handler(BaseHTTPRequestHandler):
                 with benchmark_session():
                     for name in ALGORITHMS:
                         rows.extend(isolated((name, dist, n, seed, 5, "demo_web", True)))
-                results = sorted(summarize(rows), key=lambda r: float(r.get("median_ms") or "inf"))
+                    results = sorted(summarize(rows), key=lambda r: float(r.get("median_ms") or "inf"))
+                    message = ''
+                    if self.headers.get('Sec-Fetch-Site') == 'same-origin' and self.headers.get('X-SortingLab') == 'benchmark':
+                        message = publish(results, OUTPUT.parent, (dist, seed))
                 data = generate(n, dist, seed)
                 output = ALGORITHMS["timsort"](data)
                 self.json(200, {
-                    "rows": results, "first": output[:12], "last": output[-12:],
+                    "powerbi": message, "rows": results, "first": output[:12], "last": output[-12:],
                     "n": n, "distribution": dist, "seed": seed,
                 })
             elif path.path.startswith("/figures/"):
@@ -942,6 +946,8 @@ class Handler(BaseHTTPRequestHandler):
                     rows=run_csv(target,column,OUTPUT,limit=limit,repeats=3)
                     record_history(rows)
                     build(OUTPUT,OUTPUT.with_name('FINAL_DASHBOARD.html'))
+                    if self.headers.get('Sec-Fetch-Site') == 'same-origin':
+                        publish(rows, OUTPUT.parent)
                 self.send_response(303);self.send_header('Location','/powerbi');self.send_header('Content-Length','0');self.end_headers()
             else:self.json(404,{'error':'Not found'})
         except Exception as exc:
