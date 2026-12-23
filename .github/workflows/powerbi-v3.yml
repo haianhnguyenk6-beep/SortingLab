@@ -86,7 +86,11 @@ jobs:
                   } elseif ($msg -match 'WARNING|Exception') { Write-Host $msg; break }
               } while ((Get-Date) -lt $deadline)
               Get-Content $log
-              Start-Sleep 9
+              $window = (Get-Process PBIDesktop | Where-Object MainWindowTitle -like '*SortingLab*' | Select-Object -First 1).MainWindowHandle
+              if ($window) {
+                  python -c "import ctypes; u=ctypes.windll.user32; u.ShowWindow($window,3); u.SetForegroundWindow($window)"
+              }
+              Start-Sleep 10
               python -c "from PIL import ImageGrab; ImageGrab.grab().save('captures/$n.png')"
               Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
               if ($value -ne $expected) {

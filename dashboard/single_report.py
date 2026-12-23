@@ -28,7 +28,37 @@ def publish(rows, folder, experiment=None):
     return launch(target)
 
 
+COLORS = {'insertion': '#d1495b', 'merge': '#00798c', 'quick_last': '#e0a100',
+          'quick_mo3': '#30638e', 'heap': '#794c9e', 'timsort': '#238543'}
+
+
+def winner(column):
+    return (f'VAR ValidRows = FILTER(SortingBenchmark, SortingBenchmark[status] = "ok" '
+            f'&& NOT ISBLANK(SortingBenchmark[{column}])) '
+            f'RETURN CONCATENATEX(TOPN(1, ValidRows, SortingBenchmark[{column}], ASC), '
+            'SortingBenchmark[algorithm], ", ", SortingBenchmark[algorithm], ASC)')
+
+
+CARDS = {
+    'Total Records': ('Nguồn dữ liệu', 'SELECTEDVALUE(SortingBenchmark[dataset])'),
+    'Successful Runs': ('Số phần tử', 'MAX(SortingBenchmark[n])'),
+    'Skipped Runs': ('Nhanh nhất', winner('median_ms')),
+    'Dataset Count': ('Ít bộ nhớ nhất', winner('peak_kb')),
+}
+
+
+def data_point(key, color):
+    field = {'Expression': {'SourceRef': {'Entity': 'SortingBenchmark'}}, 'Property': 'algorithm'}
+    match = {'Expressions': [{'Column': field}], 'Values': [[{'Literal': {'Value': f"'{key}'"}}]]}
+    return {'selector': {'data': [{'scopeId': {'In': match}}]},
+            'properties': {'fill': {'solid': {'color': {'expr': {'Literal': {'Value': f"'{color}'"}}}}}}}
+
+
 def layout(root):
+    table = next(root.glob('*.SemanticModel/definition/tables/SortingBenchmark.tmdl'))
+    text = table.read_text(encoding='utf-8')
+    measures = ''.join(f"\tmeasure '{name}' = {formula}\n\n" for name, formula in CARDS.values())
+    table.write_text(text.replace('\tmeasure ', measures + '\tmeasure ', 1), encoding='utf-8')
     pages = next(root.glob('*.Report/definition/pages'))
     first = pages / json.loads((pages / 'pages.json').read_bytes())['pageOrder'][0]
     page = first / 'page.json'
@@ -40,10 +70,26 @@ def layout(root):
     for path, item in visuals.items():
         visual = item['visual']
         kind = visual['visualType']
-        if kind == 'lineChart':
-            visual = item['visual'] = json.loads(json.dumps(bar).replace('Avg Runtime (ms)', 'Avg Peak Memory (KiB)'))
-        if kind in ('clusteredBarChart', 'lineChart'):
-            title = 'Thời gian trung vị (ms)' if kind == 'clusteredBarChart' else 'Bộ nhớ đỉnh (KiB)'
-            visual['visualContainerObjects']['title'][0]['properties']['text']['expr']['Literal']['Value'] = "'" + title + "'"
-            visual['objects'] = {'labels': [{'properties': {'show': {'expr': {'Literal': {'Value': 'true'}}}}}]}
+        if kind in ('lineChart', 'clusteredBarChart'):
+            memory = kind == 'lineChart'
+            measure = 'Avg Peak Memory (KiB)' if memory else 'Avg Runtime (ms)'
+            visual = item['visual'] = json.loads(json.dumps(bar).replace('Avg Runtime (ms)', measure))
+            title = 'Bộ nhớ đỉnh (KiB)' if memory else 'Thời gian trung vị (ms)'
+            item['position'].update(x=975 if memory else 35, y=240, width=910, height=790)
+            visual['objects'] = {
+                'labels': [{'properties': {'show': {'expr': {'Literal': {'Value': 'true'}}}}}],
+                'dataPoint': [data_point(k, v) for k, v in COLORS.items()]}
+        elif kind == 'cardVisual' and item['position']['y'] < 100:
+            old = visual['query']['queryState']['Data']['projections'][0]['field']['Measure']['Property']
+            title = CARDS[old][0]
+            visual = item['visual'] = json.loads(json.dumps(visual).replace(old, title))
+            item['position'].update(height=175)
+            visual.pop('visualContainerObjects', None)
+            path.write_text(json.dumps(item), encoding='utf-8')
+            continue
+        else:
+            path.unlink()
+            path.parent.rmdir()
+            continue
+        visual['visualContainerObjects']['title'][0]['properties']['text']['expr']['Literal']['Value'] = "'" + title + "'"
         path.write_text(json.dumps(item), encoding='utf-8')
