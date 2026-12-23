@@ -2,7 +2,15 @@
 
 Ứng dụng so sánh 6 thuật toán sắp xếp, chạy thí nghiệm, đọc CSV và xuất kết quả cho Power BI.
 
-## Khởi động
+## [⬇ Tải SortingLab cho Windows 64-bit (ZIP)](https://github.com/haianhnguyenk6-beep/SortingLab/releases/latest/download/SortingLab_Win64.zip)
+
+Chọn **Extract All** để giải nén toàn bộ, mở thư mục `SortingLab` rồi nhấp đúp **`START.bat`**. Giữ cửa sổ này mở trong khi dùng.
+
+Bản Win64 có sẵn Python, NumPy, Matplotlib và ba bộ dữ liệu Superstore, Olist, Credit Card. Bạn có thể chạy benchmark ngoại tuyến. Để mở báo cáo tự làm mới, cài thêm [Power BI Desktop](https://www.microsoft.com/download/details.aspx?id=58494) hỗ trợ PBIP.
+
+[Xem chi tiết bản phát hành và mã SHA-256](https://github.com/haianhnguyenk6-beep/SortingLab/releases/latest)
+
+## Chạy từ mã nguồn
 
 Dùng Python 3.12 để khớp môi trường kiểm thử. Trong thư mục dự án:
 
