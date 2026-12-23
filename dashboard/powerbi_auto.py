@@ -51,7 +51,10 @@ def prepare(csv_path, home):
                     if not sep:
                         raise ValueError('Thiếu nguồn SortingBenchmark')
                     path = str(csv_path).replace('#(', '#(#)(').replace('"', '""')
-                    lines = QUERY.replace('@CSV@', path).splitlines()
+                    query = QUERY
+                    if single:
+                        query = query.removesuffix('Typed') + 'Table.DuplicateColumn(Typed, "algorithm", "Legend")'
+                    lines = query.replace('@CSV@', path).splitlines()
                     data = (before + sep + ''.join('\r\n\t\t\t\t' + line for line in lines) + '\r\n').encode()
                 out.write_bytes(data)
         for required in (project.name, title + '.Report/definition.pbir',

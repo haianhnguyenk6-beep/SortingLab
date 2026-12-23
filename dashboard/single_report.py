@@ -51,8 +51,6 @@ def layout(root):
     text = text.replace('\tcolumn algorithm', (
         '\tcolumn Legend\n\t\tdataType: string\n\t\tsummarizeBy: none\n'
         '\t\tsourceColumn: Legend\n\n\tcolumn algorithm'))
-    text = text.replace('\n\t\t\t\tTyped\n',
-                        '\n\t\t\t\tTable.DuplicateColumn(Typed, "algorithm", "Legend")\n')
     table.write_text(text.replace('\tmeasure ', measures + '\tmeasure ', 1), encoding='utf-8')
     pages = next(root.glob('*.Report/definition/pages'))
     first = pages / json.loads((pages / 'pages.json').read_bytes())['pageOrder'][0]
