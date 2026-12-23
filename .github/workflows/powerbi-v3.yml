@@ -77,7 +77,7 @@ jobs:
               }
           } finally { Stop-Process -Id $ui.Id -ErrorAction SilentlyContinue }
       - name: Install signed Microsoft Power BI Desktop
-        if: inputs.accept_eula == true
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/ci/powerbi-v3-refresh') || inputs.accept_eula
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -94,7 +94,7 @@ jobs:
           (Get-Item $exe).VersionInfo.ProductVersion
           Get-Item 'Registry::HKEY_CLASSES_ROOT\.pbip' -ErrorAction Continue
       - name: Verify actual Desktop model twice using DAX
-        if: inputs.accept_eula == true
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/ci/powerbi-v3-refresh') || inputs.accept_eula
         shell: powershell
         run: |
           @'
