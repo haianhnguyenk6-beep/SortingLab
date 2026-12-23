@@ -27,8 +27,6 @@ def prepare(csv_path, home):
     title = 'SortingLab_' + key
     dest = home / title
     project = dest / (title + '.pbip')
-    if project.is_file():
-        return project
     home.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=home))
     try:
@@ -56,7 +54,18 @@ def prepare(csv_path, home):
                          title + '.SemanticModel/definition/tables/SortingBenchmark.tmdl'):
             if not (tmp / required).is_file():
                 raise ValueError('Thiếu ' + required)
-        tmp.rename(dest)
+        if not dest.exists():
+            tmp.rename(dest)
+        else:
+            # Restore missing/empty source files without replacing local edits or cache.
+            for source in tmp.rglob('*'):
+                if not source.is_file():
+                    continue
+                target = dest / source.relative_to(tmp)
+                if target.is_file() and target.stat().st_size:
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                source.replace(target)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return project

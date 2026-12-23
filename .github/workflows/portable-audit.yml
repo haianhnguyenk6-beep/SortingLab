@@ -26,7 +26,7 @@ jobs:
           [IO.File]::WriteAllBytes("$pwd/runtime/python312._pth",[Convert]::FromBase64String('cHl0aG9uMzEyLnppcA0KLg0KLi4NCg=='))
           @'
           import hashlib, pathlib
-          for f, digest in {"START.bat": "ba1afbdc2e15ae07b648aad9804e27759add1f0366b3f447df1a62a81ff6a471", "demo_start.py": "80ca3fba89e5f4c1bdaa04626f123b004a66f17f6eb21c4731384fd9d06db7bf", "runtime/_hashlib.pyd": "03d233dbace599168eaffec823de6ed7beec8c2a4ebfe9b8a3d8e042a59af3ba", "runtime/python3.dll": "fb975a606e7fbf74f64260e3f60c3490b4f74a183c0926fd6ed1ac4c52ac7b1c", "runtime/_bz2.pyd": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc", "runtime/vcruntime140.dll": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4", "runtime/_elementtree.pyd": "5009a9a53c03ef8387443b5cf6ce08e5c3a79727466a0b931c5bbca915bf89ca", "runtime/_sqlite3.pyd": "64b51df2805c58b023a875e8ae3be7ac7f61ef664f32ca6c90f6315da47ef0bc", "runtime/_ssl.pyd": "0bc527d2dbc50009f43b2ed5d5982c4f63f4b647647ffa9eda612dcda80f6040", "runtime/_uuid.pyd": "acce4f281d7ffb2dec0997527faf25b1df62ad7bd3032c568ddcf65c90edc867", "runtime/vcruntime140_1.dll": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8", "runtime/_lzma.pyd": "e3deecc1f59a3b811c608861decd84de1e8df8bafd5e2b39188861318c5a38cf", "runtime/select.pyd": "d4d7181b11db0bd22a6cd5cda6f8583d1f5c77615fd0a6ca33350619d6e0438a", "runtime/_overlapped.pyd": "662126ff80c3a1b4cedf74074029c12ae4743e6d3b37376e39ac70aacb7d4d3c", "runtime/_zoneinfo.pyd": "76f1439cda82ab6976df6ba505c4079444703f6d44d8b0259ce59c0ff4279fb4", "runtime/LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419", "runtime/sqlite3.dll": "8daa45684bf6688fca28d956b2e8942f2fa98f656675ce68e6d61dd869848a7a", "runtime/_decimal.pyd": "aeacfead2befcc0768063a037bb64bd32109ae09cb144e5f571b04dd7965db9d", "runtime/libssl-3.dll": "007142039f04d04e0ed607bda53de095e5bc6a8a10d26ecedde94ea7d2d7eefe", "runtime/python312.dll": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120", "runtime/python312._pth": "1efe8cdca01b0ad0468e5a1db5bafa53b421250bb5003ac0a7d35b65bc6f185d", "runtime/python.cat": "5d85439736ae088d9680b391e2bca55ca7e9cc5b41a12ebe8e2f554506c7e72e", "runtime/winsound.pyd": "100e8d676777603c7258daf9b2f23ef001f09f1596d8708de359326fff72bddd", "runtime/pyexpat.pyd": "d615e193d1affcdbfe504e90d3621cbdcff94bf72b79d899126534507fd6d27a", "runtime/_multiprocessing.pyd": "2c636df7059cb0dd7e978dd735c7c5c8ddb09cf94754cf9e232296b96c5c545a", "runtime/_wmi.pyd": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2", "runtime/python312.zip": "fb131c0ef7e35cc5250a74c8cd18744bf4115fb8163710711f3758d7df3d1f88", "runtime/pythonw.exe": "d72294fb338bc2fc8896d25a7395a4db466425427e1559e77185d5135a830681", "runtime/libcrypto-3.dll": "ccfffddcd3defb8d899026298af9af43bc186130f8483d77e97c93233d5f27d7", "runtime/_queue.pyd": "48e76e0ad63f6932b4a77b5819f41c1e7595636ca8d9e824f0943a14b8bb5035", "runtime/libffi-8.dll": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a", "runtime/_asyncio.pyd": "c77de90cad749087a0c5dc5e19d78d24f6ef44e7e5ac19b8420cfc0cea62395d", "runtime/python.exe": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a", "runtime/_msi.pyd": "b49332bae154ebdd8c3d5e7ddfdde336d9c47f91ba028dc67bafb2420b3dbb5c", "runtime/unicodedata.pyd": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488", "runtime/_ctypes.pyd": "0e56107a891100535f2da79d85a5ae65ff1227b4765bd108f8593ac1a1110d81", "runtime/_socket.pyd": "3efa4636cf9e350856f6927d67a4c2564bf9bd2758a00bbf17d3aece5b60016d", "sortinglab/csv_input.py": "4a6ecf2f1c844b49caf67c78e5afa304af05ee5ac8d36517762e94bf77974a3c", "sortinglab/real_data_plus.py": "ddb1ccc633d40a785e5c2bb4c7e60968af5fd9308d85fbae1a4b5b5b1b302381", "sortinglab/data_generator.py": "00dbdfe30bd6a7b363e18c4127a0a104bf1a1b20d6e4b5a91eecc59c6b8872e8", "sortinglab/__init__.py": "d02be9eef4068f9f8955e55956fba02ff81b753179876cfb697e727808fdf5fa", "sortinglab/benchmark.py": "171a6abf0681386e7f682195d2260c47002b3bfa0a422ffda80ca6a010a31147", "sortinglab/cli.py": "cd4b2b0da5d2daf8ea6895b5cc8df42719d8e1b5dad31d2ceeb28e8b19370cff", "sortinglab/algorithms.py": "768f602d2a44b074f98101f9fb929f9e1195795b5d5c836946815274f996e6e5", "sortinglab/real_data.py": "65f7a1da8b7085ad5d27cb7fb7d8a0bf591eb85bafc5cf169a2c3485631cae01", "sortinglab/instrumented.py": "56da3c1c45082270b1d8cf576b2a13c2897984c339d636816441da96a4cefb7e", "sortinglab/plots.py": "0d414d7bca91ba452630ff1e3f1e33bf700fe28dd8dd7d1f976be1f6ca9e82f3", "sortinglab/desktop_realdata.py": "d5c57e92ca47295a1c12fc5e37f906e55b177bd3eb362b86897e05e49f122684", "sortinglab/__main__.py": "314182672ae936b9354eaa7d90bfa8d6f4ec2d55e7f975e401a92a28b749d603", "dashboard/refresh_powerbi.ps1": "87f5a0c3d25a687fabdc03a324def790c3cae924f995def52a91dee66b46cfa4", "dashboard/experiment.html": "f0008f1db7fb431b785f17cb1aabadce4cff98d614d97a02d8d65162c4a63791", "dashboard/ui.py": "1ff76732e95651d23df7a4e488ae80dff83678a1056faa418da6a194fca6e4f2", "dashboard/views.py": "6dfdb2274cbcfd2c43777d46f8434bee7f39ff0b61a3271f9d3f5605bd8225e2", "dashboard/__init__.py": "c85b1b3e0d7e3459f67d22b0626d8dca7bedf636c82ee69518658d74a5189345", "dashboard/server.py": "35c193ae46fed6157cbd0427118da87dd9b983403b3732e3e87e2476fc3b317b", "dashboard/index.html": "b3adf9e2ab93bfc1dbfa48457b26be741c51ff370c141bfb1c934be61f7cc992", "dashboard/powerbi_auto.py": "2c64e2f9429061c120ba09a0dbedfe226fa476950ebfd7fc685d738004a9c016", "powerbi/SortingLab_PowerBI_Source_Project.zip": "0d4515c6254a31ae87c1a93a10debe6b4cc608977d178b8d6263ce2726a5c187", "data/kaggle/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "data/kaggle/creditcard/creditcard.csv": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89", "data/kaggle/superstore/SampleSuperstore.csv": "ce8db84b6b049b19177ecdc43e46f8da6ce9c3d1784da4bf5dcf597c8b763611", "data/kaggle/olist/olist_order_items_dataset.csv": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279", "dashboard/assets/favicon.svg": "bf81662112b52528bf11a5602fb1a89b8ced2664785bfb7f48da91d016669084", "dashboard/assets/experiment.js": "4b5e3ea3e26d1180d78477d9790cfa06d8e0e671379d511a83cbe81eb7f2d059", "dashboard/assets/app.js": "9575f0c3712f9ef261a5069886f1d9a19aa21836d76c942d6c7b46e2d01f74a0", "dashboard/assets/app.css": "73d17d437b676e508ecafb23b0c41a2b201b202c59be22bbe1d941e317b18527"}.items():
+          for f, digest in {"START.bat": "ba1afbdc2e15ae07b648aad9804e27759add1f0366b3f447df1a62a81ff6a471", "demo_start.py": "80ca3fba89e5f4c1bdaa04626f123b004a66f17f6eb21c4731384fd9d06db7bf", "runtime/_hashlib.pyd": "03d233dbace599168eaffec823de6ed7beec8c2a4ebfe9b8a3d8e042a59af3ba", "runtime/python3.dll": "fb975a606e7fbf74f64260e3f60c3490b4f74a183c0926fd6ed1ac4c52ac7b1c", "runtime/_bz2.pyd": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc", "runtime/vcruntime140.dll": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4", "runtime/_elementtree.pyd": "5009a9a53c03ef8387443b5cf6ce08e5c3a79727466a0b931c5bbca915bf89ca", "runtime/_sqlite3.pyd": "64b51df2805c58b023a875e8ae3be7ac7f61ef664f32ca6c90f6315da47ef0bc", "runtime/_ssl.pyd": "0bc527d2dbc50009f43b2ed5d5982c4f63f4b647647ffa9eda612dcda80f6040", "runtime/_uuid.pyd": "acce4f281d7ffb2dec0997527faf25b1df62ad7bd3032c568ddcf65c90edc867", "runtime/vcruntime140_1.dll": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8", "runtime/_lzma.pyd": "e3deecc1f59a3b811c608861decd84de1e8df8bafd5e2b39188861318c5a38cf", "runtime/select.pyd": "d4d7181b11db0bd22a6cd5cda6f8583d1f5c77615fd0a6ca33350619d6e0438a", "runtime/_overlapped.pyd": "662126ff80c3a1b4cedf74074029c12ae4743e6d3b37376e39ac70aacb7d4d3c", "runtime/_zoneinfo.pyd": "76f1439cda82ab6976df6ba505c4079444703f6d44d8b0259ce59c0ff4279fb4", "runtime/LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419", "runtime/sqlite3.dll": "8daa45684bf6688fca28d956b2e8942f2fa98f656675ce68e6d61dd869848a7a", "runtime/_decimal.pyd": "aeacfead2befcc0768063a037bb64bd32109ae09cb144e5f571b04dd7965db9d", "runtime/libssl-3.dll": "007142039f04d04e0ed607bda53de095e5bc6a8a10d26ecedde94ea7d2d7eefe", "runtime/python312.dll": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120", "runtime/python312._pth": "1efe8cdca01b0ad0468e5a1db5bafa53b421250bb5003ac0a7d35b65bc6f185d", "runtime/python.cat": "5d85439736ae088d9680b391e2bca55ca7e9cc5b41a12ebe8e2f554506c7e72e", "runtime/winsound.pyd": "100e8d676777603c7258daf9b2f23ef001f09f1596d8708de359326fff72bddd", "runtime/pyexpat.pyd": "d615e193d1affcdbfe504e90d3621cbdcff94bf72b79d899126534507fd6d27a", "runtime/_multiprocessing.pyd": "2c636df7059cb0dd7e978dd735c7c5c8ddb09cf94754cf9e232296b96c5c545a", "runtime/_wmi.pyd": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2", "runtime/python312.zip": "fb131c0ef7e35cc5250a74c8cd18744bf4115fb8163710711f3758d7df3d1f88", "runtime/pythonw.exe": "d72294fb338bc2fc8896d25a7395a4db466425427e1559e77185d5135a830681", "runtime/libcrypto-3.dll": "ccfffddcd3defb8d899026298af9af43bc186130f8483d77e97c93233d5f27d7", "runtime/_queue.pyd": "48e76e0ad63f6932b4a77b5819f41c1e7595636ca8d9e824f0943a14b8bb5035", "runtime/libffi-8.dll": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a", "runtime/_asyncio.pyd": "c77de90cad749087a0c5dc5e19d78d24f6ef44e7e5ac19b8420cfc0cea62395d", "runtime/python.exe": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a", "runtime/_msi.pyd": "b49332bae154ebdd8c3d5e7ddfdde336d9c47f91ba028dc67bafb2420b3dbb5c", "runtime/unicodedata.pyd": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488", "runtime/_ctypes.pyd": "0e56107a891100535f2da79d85a5ae65ff1227b4765bd108f8593ac1a1110d81", "runtime/_socket.pyd": "3efa4636cf9e350856f6927d67a4c2564bf9bd2758a00bbf17d3aece5b60016d", "sortinglab/csv_input.py": "4a6ecf2f1c844b49caf67c78e5afa304af05ee5ac8d36517762e94bf77974a3c", "sortinglab/real_data_plus.py": "ddb1ccc633d40a785e5c2bb4c7e60968af5fd9308d85fbae1a4b5b5b1b302381", "sortinglab/data_generator.py": "00dbdfe30bd6a7b363e18c4127a0a104bf1a1b20d6e4b5a91eecc59c6b8872e8", "sortinglab/__init__.py": "d02be9eef4068f9f8955e55956fba02ff81b753179876cfb697e727808fdf5fa", "sortinglab/benchmark.py": "171a6abf0681386e7f682195d2260c47002b3bfa0a422ffda80ca6a010a31147", "sortinglab/cli.py": "cd4b2b0da5d2daf8ea6895b5cc8df42719d8e1b5dad31d2ceeb28e8b19370cff", "sortinglab/algorithms.py": "768f602d2a44b074f98101f9fb929f9e1195795b5d5c836946815274f996e6e5", "sortinglab/real_data.py": "65f7a1da8b7085ad5d27cb7fb7d8a0bf591eb85bafc5cf169a2c3485631cae01", "sortinglab/instrumented.py": "56da3c1c45082270b1d8cf576b2a13c2897984c339d636816441da96a4cefb7e", "sortinglab/plots.py": "0d414d7bca91ba452630ff1e3f1e33bf700fe28dd8dd7d1f976be1f6ca9e82f3", "sortinglab/desktop_realdata.py": "d5c57e92ca47295a1c12fc5e37f906e55b177bd3eb362b86897e05e49f122684", "sortinglab/__main__.py": "314182672ae936b9354eaa7d90bfa8d6f4ec2d55e7f975e401a92a28b749d603", "dashboard/refresh_powerbi.ps1": "292ece61c1bd4960b96de549fffce70d65244cc62163566537eac62b49914e60", "dashboard/experiment.html": "f0008f1db7fb431b785f17cb1aabadce4cff98d614d97a02d8d65162c4a63791", "dashboard/ui.py": "1ff76732e95651d23df7a4e488ae80dff83678a1056faa418da6a194fca6e4f2", "dashboard/views.py": "6dfdb2274cbcfd2c43777d46f8434bee7f39ff0b61a3271f9d3f5605bd8225e2", "dashboard/__init__.py": "c85b1b3e0d7e3459f67d22b0626d8dca7bedf636c82ee69518658d74a5189345", "dashboard/server.py": "35c193ae46fed6157cbd0427118da87dd9b983403b3732e3e87e2476fc3b317b", "dashboard/index.html": "b3adf9e2ab93bfc1dbfa48457b26be741c51ff370c141bfb1c934be61f7cc992", "dashboard/powerbi_auto.py": "2f3dd4cef4e2b356751c799fc3f79e08342965f553ca1b259dbe82dd52d26286", "powerbi/SortingLab_PowerBI_Source_Project.zip": "0d4515c6254a31ae87c1a93a10debe6b4cc608977d178b8d6263ce2726a5c187", "data/kaggle/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "data/kaggle/creditcard/creditcard.csv": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89", "data/kaggle/superstore/SampleSuperstore.csv": "ce8db84b6b049b19177ecdc43e46f8da6ce9c3d1784da4bf5dcf597c8b763611", "data/kaggle/olist/olist_order_items_dataset.csv": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279", "dashboard/assets/favicon.svg": "bf81662112b52528bf11a5602fb1a89b8ced2664785bfb7f48da91d016669084", "dashboard/assets/experiment.js": "4b5e3ea3e26d1180d78477d9790cfa06d8e0e671379d511a83cbe81eb7f2d059", "dashboard/assets/app.js": "9575f0c3712f9ef261a5069886f1d9a19aa21836d76c942d6c7b46e2d01f74a0", "dashboard/assets/app.css": "73d17d437b676e508ecafb23b0c41a2b201b202c59be22bbe1d941e317b18527"}.items():
               b=pathlib.Path(f).read_bytes()
               if hashlib.sha256(b).hexdigest()!=digest:
                   assert f.startswith(('dashboard/','sortinglab/')) and hashlib.sha256(b.replace(b'\r\n',b'\n')).hexdigest()==digest, f
@@ -57,17 +57,31 @@ jobs:
         run: |
           @'
           import subprocess,urllib.request,time,pathlib,os,csv,io,zipfile
-          p=subprocess.Popen(['cmd.exe','/d','/c','START.bat'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
-          for line in p.stdout:
-              print(line.decode('utf8','replace').strip(),flush=True)
-              if b'Dashboard: http' in line:
-                  url=line.split()[-1].decode()
-                  break
+          import sys
+          if len(sys.argv)>1:
+              url=pathlib.Path('url.txt').read_text()
+          else:
+              p=subprocess.Popen(['cmd.exe','/d','/c','START.bat'],stdout=subprocess.PIPE,stderr=open('web-error.txt','wb'),stdin=subprocess.DEVNULL)
+              for line in p.stdout:
+                  print(line.decode('utf8','replace').strip(),flush=True)
+                  if b'Dashboard: http' in line:
+                      url=line.split()[-1].decode()
+                      break
+              pathlib.Path('url.txt').write_text(url)
           def get(route,data=None):
               req=urllib.request.Request(url+route,data,headers={'Sec-Fetch-Site':'same-origin'})
               return urllib.request.urlopen(req,timeout=400).read()
           assert get('') and get('assets/app.css')
           assert b'name="powerbi"' not in get('batch')
+          if len(sys.argv)==1:
+              from dashboard.powerbi_auto import prepare
+              before=pathlib.Path('results/powerbi/all_datasets_benchmark.csv')
+              before.parent.mkdir(exist_ok=True,parents=True)
+              before.write_text('n\\n1')
+              project=prepare(before,pathlib.Path(os.environ['LOCALAPPDATA'])/'SortingLab')
+              table=next(project.parent.rglob('SortingBenchmark.tmdl'))
+              table.unlink()
+              print('Removed table for recovery test')
           page=get('batch-run',b'').decode()
           print('Power BI trigger:', 'Power BI Desktop' in page,flush=True)
           rows=list(csv.DictReader(io.StringIO(get('export-batch').decode('utf-8-sig'))))
@@ -75,6 +89,8 @@ jobs:
           assert len(rows)==54 and len({r['dataset'] for r in rows})==3
           assert zipfile.ZipFile(io.BytesIO(get('export-batch-excel'))).testzip() is None
           path=next((pathlib.Path(os.environ['LOCALAPPDATA'])/'SortingLab').glob('*/*.pbip'))
+          assert next(path.parent.rglob('SortingBenchmark.tmdl')).stat().st_size > 0
+          print("Model present",path,"run",rows[0]['run_id'])
           pathlib.Path('expected.txt').write_text(str(path)+'\n'+rows[0]['run_id']+'\n'+str(len(rows)))
           '@ | Set-Content smoke.py -Encoding UTF8
           python -X utf8 smoke.py
@@ -106,7 +122,15 @@ jobs:
                   if ($reader.Read()) { return "$($reader.GetValue(0))/$($reader.GetValue(1))/$($reader.GetValue(2))" }
               } finally { $conn.Dispose() }
           }
+          foreach ($round in 1,2) {
+          if ($round -eq 2) {
+              python -X utf8 smoke.py again
+              if ($LASTEXITCODE) { throw 'Second run failed' }
+          }
           $project,$token,$rows = Get-Content expected.txt
+          if ($round -eq 2 -and $previous -eq $token) { throw 'Same CSV token' }
+          $previous=$token
+          $verified=$false
           $log = Join-Path (Split-Path $project) 'refresh.log'
           $end=(Get-Date).AddSeconds(145)
           do {
@@ -114,9 +138,10 @@ jobs:
               $msg=Get-Content -Raw $log -ErrorAction SilentlyContinue
               Write-Host "Log $msg"
               Get-Process PBIDesktop -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle
-              try { $val=Read-Model; Write-Host "Observed $val"; if ($val -match '^54/[1-9]') { Write-Host 'Verified current 54 rows via DAX'; exit 0 } } catch { Write-Host $_.Exception.Message }
+              try { $val=Read-Model; Write-Host "Observed $val"; if ($val -match '^54/[1-9]') { Write-Host "Verified round $round current 54 rows via DAX token=$token"; $verified=$true; break } } catch { Write-Host $_.Exception.Message }
               if ($msg -match 'WARNING|Exception') {break}
           } while ((Get-Date) -lt $end)
+          if ($verified) { continue }
           $root=[System.Windows.Automation.AutomationElement]::RootElement
           foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)) {
               Write-Host "Window: $($w.Current.Name)"
@@ -127,3 +152,4 @@ jobs:
               }
           }
           throw 'No verified Refresh'
+          }
