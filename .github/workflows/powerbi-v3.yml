@@ -49,9 +49,9 @@ jobs:
               [System.STAThread]
               public static void Main() {
                   var form = new Form {Text = "SortingLab_test - UI test double"};
-                  var button = new Button {Text = "Refresh"};
+                  var button = new Button {Text = "Refresh", AccessibleName = "Refresh", AccessibleRole = AccessibleRole.PushButton};
                   button.Click += delegate {File.Copy("fixture.csv","observed.csv",true);};
-                  form.Controls.Add(button);
+                  form.TopMost = true; form.Controls.Add(button);
                   Application.Run(form);
               }
           }
@@ -65,6 +65,7 @@ jobs:
               }
               $source = (Get-Content -Raw $target).Replace('Get-Process -Name PBIDesktop', "Get-Process -Id $($ui.Id)")
               if (!(Get-Process -Id $ui.Id).MainWindowTitle.Contains('SortingLab_test')) { throw 'No fixture window' }
+              $source = $source.Replace('AddSeconds(110)','AddSeconds(12)').Replace('if ($refresh.Count -eq 1)', 'Write-Host "Found=$($buttons.Count) matches=$($refresh.Count)"; foreach ($el in $buttons) {Write-Host "Button=$($el.Current.Name) enabled=$($el.Current.IsEnabled) off=$($el.Current.IsOffscreen)"}; if ($refresh.Count -eq 1)')
               $source | Set-Content probe.ps1 -Encoding UTF8
               foreach ($v in 'A','B') {
                   Set-Content fixture.csv $v
